@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-tekshiruvchi mashgʻulot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --tun:#070b14; --tun2:#0e1526; --karta:#121b30; --chiziq:rgba(255,255,255,.09);
+  --matn:#e9e6dc; --xira:#97a0b3; --oltin:#e7b75f; --firuza:#38d6c4; --qizil:#ff6b6b; --yashil:#5fe39a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--tun);color:var(--matn);line-height:1.5;min-height:100vh;
+  background-image:radial-gradient(60% 40% at 85% -5%,rgba(56,214,196,.18),transparent 70%),radial-gradient(50% 35% at -10% 30%,rgba(231,183,95,.14),transparent 70%);}
+.ar{font-family:"Scheherazade New","Amiri","Noto Naskh Arabic","Geeza Pro","Arabic Typesetting",serif;direction:rtl;font-size:1.45em;line-height:1.7}
+header{padding:28px 20px 10px;max-width:640px;margin:auto}
+.kicker{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--firuza);font-weight:700}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:2rem;line-height:1.1;margin:.35em 0 .3em;font-weight:600}
+h1 em{color:var(--oltin);font-style:italic}
+.lead{color:var(--xira);font-size:.98rem}
+main{max-width:640px;margin:auto;padding:10px 16px 60px}
+.tablar{position:sticky;top:0;z-index:5;display:flex;gap:6px;padding:10px 0;background:linear-gradient(var(--tun) 75%,transparent)}
+.tab{flex:1;border:1px solid var(--chiziq);background:var(--tun2);color:var(--xira);border-radius:12px;padding:10px 6px;font-weight:700;font-size:.82rem;cursor:pointer}
+.tab b{display:block;font-size:1.05rem;color:var(--matn)}
+.tab.on{border-color:var(--oltin);color:var(--oltin);background:rgba(231,183,95,.08)}
+section{display:none;animation:kir .45s ease}
+section.on{display:block}
+@keyframes kir{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.qoida{border-left:3px solid var(--firuza);padding:6px 12px;margin:14px 0;color:var(--xira);font-size:.92rem;background:rgba(56,214,196,.05);border-radius:0 10px 10px 0}
+.karta{background:var(--karta);border:1px solid var(--chiziq);border-radius:18px;padding:18px;margin:14px 0;position:relative;overflow:hidden}
+.karta .n{font-size:.72rem;letter-spacing:.18em;color:var(--xira);font-weight:700}
+.ai-javob{margin:10px 0 14px;padding:12px 14px;border-radius:12px;background:#0a1122;border:1px dashed rgba(56,214,196,.35);font-size:.98rem}
+.ai-javob::before{content:"🤖 AI javobi";display:block;font-size:.7rem;letter-spacing:.14em;color:var(--firuza);font-weight:700;margin-bottom:4px;text-transform:uppercase}
+.tugmalar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tugmalar button{border:1px solid var(--chiziq);background:var(--tun2);color:var(--matn);border-radius:12px;padding:11px 4px;font-size:.82rem;font-weight:700;cursor:pointer;transition:.2s}
+.tugmalar button:active{transform:scale(.96)}
+.tugmalar button.tanlandi.togri{background:rgba(95,227,154,.16);border-color:var(--yashil);color:var(--yashil)}
+.tugmalar button.tanlandi.notogri{background:rgba(255,107,107,.14);border-color:var(--qizil);color:var(--qizil)}
+.tugmalar button.javob{outline:2px solid var(--yashil);outline-offset:2px}
+.izoh{display:none;margin-top:12px;font-size:.92rem;color:#cfd5e2;padding-top:12px;border-top:1px solid var(--chiziq)}
+.izoh.on{display:block;animation:kir .4s}
+.izoh strong{color:var(--oltin)}
+.natija{text-align:center;padding:24px 18px}
+.natija .ball{font-family:Georgia,serif;font-size:3.4rem;color:var(--oltin)}
+label.sar{display:block;font-weight:700;margin:16px 0 8px;font-size:.95rem}
+label.sar small{color:var(--xira);font-weight:500}
+.chiplar{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--chiziq);background:var(--tun2);color:var(--matn);padding:9px 12px;border-radius:999px;font-size:.86rem;cursor:pointer;transition:.2s}
+.chip.on{background:var(--oltin);color:#1b1407;border-color:var(--oltin);font-weight:700}
+.prompt{white-space:pre-wrap;background:#0a1122;border:1px solid rgba(231,183,95,.35);border-radius:14px;padding:14px;font-family:ui-monospace,Consolas,monospace;font-size:.84rem;min-height:120px;color:#f3e7cc}
+.olchov{height:10px;border-radius:99px;background:var(--tun2);overflow:hidden;margin:10px 0 4px}
+.olchov i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--qizil),var(--oltin),var(--yashil));transition:width .5s}
+.asosiy{width:100%;margin-top:12px;border:0;border-radius:14px;padding:14px;font-weight:800;font-size:1rem;background:linear-gradient(135deg,var(--oltin),#f3d08f);color:#1b1407;cursor:pointer}
+.asosiy.ikkinchi{background:var(--tun2);color:var(--matn);border:1px solid var(--chiziq)}
+textarea{width:100%;min-height:74px;border-radius:12px;border:1px solid var(--chiziq);background:var(--tun2);color:var(--matn);padding:12px;font:inherit;font-size:.95rem;resize:vertical}
+textarea:focus{outline:2px solid var(--firuza);outline-offset:1px}
+footer{text-align:center;color:var(--xira);font-size:.75rem;padding:24px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--firuza);color:#032;padding:10px 18px;border-radius:99px;font-weight:800;transition:.35s;z-index:9}
+.toast.on{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Media savodxonlik · Ochiq dars</div>
+  <h1>AI-<em>tekshiruvchi</em></h1>
+  <p class="lead">Sunʼiy intellekt javobini koʻr-koʻrona qabul qilmang. Uchta mashqni bajaring: aniqlang, buyruq tuzing, xulosa qiling.</p>
+</header>
+<main>
+  <nav class="tablar">
+    <button class="tab on" data-t="1"><b>1</b>Haqiqat?</button>
+    <button class="tab" data-t="2"><b>2</b>Prompt</button>
+    <button class="tab" data-t="3"><b>3</b>3‑2‑1</button>
+  </nav>
+
+  <!-- 1-MASHQ -->
+  <section id="s1" class="on">
+    <div class="qoida">Har bir AI javobiga baho bering: <b>Ishonsa boʻladi</b>, <b>Tekshirish shart</b> yoki <b>Xato / uydirma</b>. Siz — filologsiz, koʻzingiz oʻtkir boʻlsin!</div>
+    <div id="savollar"></div>
+    <div class="karta natija" id="natija1" hidden>
+      <div class="n">NATIJA</div>
+      <div class="ball" id="ball">0/6</div>
+      <p id="ballMatn" class="lead"></p>
+      <button class="asosiy" onclick="tabga(2)">2‑mashqqa oʻtish →</button>
+    </div>
+  </section>
+
+  <!-- 2-MASHQ -->
+  <section id="s2">
+    <div class="qoida">Vaziyat: siz arab tili ustozisiz. Ertaga 9‑sinfga <b>«al-Muzoriʼ feʼl»</b> mavzusini oʻtasiz. AI uchun kuchli buyruq (prompt) yigʻing — har qatordan tanlang.</div>
+    <div id="quruvchi"></div>
+    <div class="olchov"><i id="olchov"></i></div>
+    <p class="lead" id="olchovMatn" style="font-size:.85rem">Prompt sifati: 0/5</p>
+    <label class="sar">Sizning promptingiz</label>
+    <div class="prompt" id="prompt">Chiplarni tanlang…</div>
+    <button class="asosiy" id="nusxa">📋 Nusxa olish va AIʼda sinash</button>
+    <button class="asosiy ikkinchi" onclick="tabga(3)">3‑mashqqa oʻtish →</button>
+  </section>
+
+  <!-- 3-MASHQ -->
+  <section id="s3">
+    <div class="qoida">Darsdan chiqish chiptasi. Javoblaringiz faqat telefoningizda saqlanadi.</div>
+    <div class="karta">
+      <label class="sar">3 · Bugun oʻrgangan uchta narsa</label>
+      <textarea id="t3" placeholder="1) … 2) … 3) …"></textarea>
+      <label class="sar">2 · Ertadan qoʻllaydigan ikkita usul</label>
+      <textarea id="t2" placeholder="Masalan: avval oʻzim yozaman, keyin AIdan tanqid soʻrayman…"></textarea>
+      <label class="sar">1 · Bitta savol <small>(ustozga)</small></label>
+      <textarea id="t1" placeholder="Hali ham tushunmagan narsam…"></textarea>
+      <button class="asosiy" id="saqla">Saqlash ✓</button>
+    </div>
+    <div class="karta">
+      <div class="n">ESDA TUTING</div>
+      <p style="margin-top:8px">Avval <b>oʻzingiz</b> oʻylang, keyin <b>AI</b>. Uning har bir dalilini <b>manbaga</b> qarab tekshiring. Shaxsiy maʼlumot va rasmlaringizni <b>yuklamang</b>.</p>
+      <p class="ar" style="margin-top:10px;color:var(--oltin);font-size:2.2em">التَّثَبُّتُ</p>
+      <p class="lead" style="font-size:.85rem">at-Tasabbut — xabarni qabul qilishdan oldin aniqlab olish</p>
+    </div>
+  </section>
+</main>
+<footer>Media savodxonlik · «Sunʼiy intellekt taʼlimda» ochiq darsi</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const SAVOLLAR=[
+ {s:'Mashhur ibora haqida soʻradik.',a:'«<span class="ar">الْعِلْمُ قُوَّةٌ</span>» («Bilim — kuch») iborasini Ibn Xaldun «Muqaddima» asarida aytgan.',j:2,
+  i:'<strong>Notoʻgʻri nisbat.</strong> «Bilim — kuch» (lot. <i>scientia potentia est</i>) iborasi odatda ingliz faylasufi Frensis Bekonga nisbat beriladi. AI mashhur iborani <em>ishonchli ohangda</em> boshqa muallifga bogʻlab yuborishi mumkin. Iqtibosni doim asl asardan tekshiring.'},
+ {s:'Tarjima uchun gap soʻradik.',a:'<span class="ar">قَرَأْتُ الْكِتَابُ كُلَّهُ فِي يَوْمٍ وَاحِدٍ</span> — «Kitobni bir kunda toʻliq oʻqidim».',j:2,
+  i:'<strong>Grammatik xato.</strong> <span class="ar">الْكِتَابَ</span> — mafʼul bih, mansub boʻlishi kerak: fatha, zamma emas. AI harakat qoʻyishda tez-tez adashadi. Filolog sifatida iʼrobni oʻzingiz tekshirasiz.'},
+ {s:'Atama tarixi haqida soʻradik.',a:'Lotincha <i>algorithm</i> soʻzi Muhammad ibn Muso al-Xorazmiy nomining lotinlashgan shakli <i>Algoritmi</i>dan kelib chiqqan.',j:0,
+  i:'<strong>Toʻgʻri.</strong> Lekin «ishonsa boʻladi» degani tekshirmaslik emas. Bu fakt ensiklopediyalar va etimologik lugʻatlarda tasdiqlangan, ikkinchi manbaga qarash 1 daqiqa oladi.'},
+ {s:'Manba soʻradik.',a:'Siybavayhning «al-Kitob» asari 2003-yili Qohirada Ahmad Karimiy tahqiqi bilan 4 jildda nashr etilgan.',j:2,
+  i:'<strong>Toʻqilgan bibliografiya.</strong> «Al-Kitob»ning mashhur ilmiy nashri Abdussalom Muhammad Horun tahqiqidir (Qohira, 5 jild). AI aniq yil, shahar va ismlar bilan <em>ishonarli koʻrinadigan</em>, lekin mavjud boʻlmagan manba yaratishi mumkin. Har bir iqtibosni kutubxona katalogidan tekshiring.'},
+ {s:'Sheʼr muallifini soʻradik.',a:'«<span class="ar">الْخَيْلُ وَاللَّيْلُ وَالْبَيْدَاءُ تَعْرِفُنِي</span>» misrasi al-Mutanabbiyga tegishli.',j:0,
+  i:'<strong>Toʻgʻri</strong> — bu mashhur baytning birinchi misrasi Mutanabbiyniki. Lekin AI sheʼrlarning <em>davomini</em> koʻpincha oʻzi toʻqib qoʻshadi. Toʻliq matnni devondan oling.'},
+ {s:'Talabaning insholarini tekshirdik.',a:'AI-detektor natijasi: «Bu matnni 100% sunʼiy intellekt yozgan». Demak, talaba koʻchirgan.',j:1,
+  i:'<strong>Tekshirish shart.</strong> AI-detektorlar ishonchsiz: inson yozgan matnni, ayniqsa ikkinchi tilda yozilgan matnni, notoʻgʻri «AI» deb belgilashi mumkin. Detektor natijasi yolgʻiz dalil emas. Talaba bilan suhbat, qoralamalar va yozish jarayoni muhimroq.'}
+];
+const NOMLAR=['Ishonsa boʻladi','Tekshirish shart','Xato / uydirma'];
+let ball=0,javoblar=0;
+const box=document.getElementById('savollar');
+SAVOLLAR.forEach((q,k)=>{
+  const d=document.createElement('div');d.className='karta';
+  d.innerHTML=`<div class="n">${k+1} / ${SAVOLLAR.length} · ${q.s.toUpperCase()}</div><div class="ai-javob">${q.a}</div>
+  <div class="tugmalar">${NOMLR().map((n,i)=>`<button data-i="${i}">${n}</button>`).join('')}</div><div class="izoh">${q.i}</div>`;
+  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    if(d.dataset.tayyor)return; d.dataset.tayyor=1;
+    const i=+b.dataset.i, ok=i===q.j || (q.j===2&&i===1);
+    b.classList.add('tanlandi',ok?'togri':'notogri');
+    d.querySelector(`button[data-i="${q.j}"]`).classList.add('javob');
+    d.querySelector('.izoh').classList.add('on');
+    if(ok)ball++; javoblar++;
+    if(navigator.vibrate)navigator.vibrate(ok?30:[40,60,40]);
+    if(javoblar===SAVOLLAR.length)tugadi();
+  });
+  box.appendChild(d);
+});
+function NOMLR(){return NOMLAR}
+function tugadi(){
+  const n=document.getElementById('natija1');n.hidden=false;
+  document.getElementById('ball').textContent=ball+'/'+SAVOLLAR.length;
+  document.getElementById('ballMatn').textContent= ball>=5?'Aʼlo! Siz AI javobini tanqidiy oʻqiysiz.':ball>=3?'Yaxshi. Lekin AI ishonchli ohangda ham adashadi, hushyor boʻling.':'AI juda ishonarli gapiradi. Shuning uchun tekshirish odati kerak.';
+  n.scrollIntoView({behavior:'smooth',block:'center'});
+}
+/* PROMPT QURUVCHI */
+const QATOR=[
+ ['Rol','Kim boʻlib javob bersin?',['Tajribali arab tili metodisti','Arab tili ustozi','Yordamchi']],
+ ['Vazifa','Nima qilsin?',['45 daqiqalik dars rejasi tuz','Mavzuni tushuntir','Test tuz']],
+ ['Kontekst','Kimlar uchun?',['9‑sinf, oʻzbek tilli, A2 daraja; oʻtgan darsda «al-Mozi» oʻtilgan','Oʻquvchilar uchun','—']],
+ ['Format','Qanday koʻrinishda?',['Jadval: bosqich | vaqt | faoliyat | arabcha misol (harakatli)','Roʻyxat koʻrinishida','Erkin matn']],
+ ['Cheklov','Nimalarga eʼtibor bersin?',['Misollarni adabiy matnlar va oddiy hayotdan ol; har bir misolga iʼrob yoz; ishonchsiz joyni «tekshirilsin» deb belgila','Qisqa boʻlsin','—']]
+];
+const tanlov=[null,null,null,null,null];
+const qb=document.getElementById('quruvchi');
+QATOR.forEach((q,k)=>{
+  const w=document.createElement('div');
+  w.innerHTML=`<label class="sar">${k+1}. ${q[0]} <small>— ${q[1]}</small></label><div class="chiplar">${q[2].map((c,i)=>`<button class="chip" data-i="${i}">${c}</button>`).join('')}</div>`;
+  w.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{w.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');tanlov[k]=+c.dataset.i;yangila()});
+  qb.appendChild(w);
+});
+function yangila(){
+  const qism=[];let sifat=0;
+  tanlov.forEach((t,k)=>{if(t===null)return;const m=QATOR[k][2][t];if(m==='—')return;sifat+= t===0?1:t===1?.5:0;
+    qism.push(k===0?`Sen — ${m.toLowerCase()}san.`:k===1?`Vazifa: ${m}, mavzu — «al-Muzoriʼ feʼl» (الْفِعْلُ الْمُضَارِعُ).`:k===2?`Auditoriya: ${m}.`:k===3?`Format: ${m}.`:`Talablar: ${m}.`)});
+  document.getElementById('prompt').textContent=qism.length?qism.join('\n'):'Chiplarni tanlang…';
+  document.getElementById('olchov').style.width=(sifat/5*100)+'%';
+  document.getElementById('olchovMatn').textContent=`Prompt sifati: ${sifat}/5`+(sifat===5?' — mukammal! Endi natijani albatta tekshiring.':'');
+}
+document.getElementById('nusxa').onclick=()=>{const t=document.getElementById('prompt').textContent;navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>toast('Nusxa olindi ✓'),()=>toast('Matnni qoʻlda belgilang'))};
+/* 3-2-1 */
+try{['t3','t2','t1'].forEach(id=>{document.getElementById(id).value=localStorage.getItem('od-'+id)||''})}catch(e){}
+document.getElementById('saqla').onclick=()=>{try{['t3','t2','t1'].forEach(id=>localStorage.setItem('od-'+id,document.getElementById(id).value))}catch(e){};toast('Saqlandi ✓ Rahmat!')};
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)}
+function tabga(n){document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.t==n));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id==='s'+n));scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>tabga(t.dataset.t));
+</script>
+</body>
+</html>

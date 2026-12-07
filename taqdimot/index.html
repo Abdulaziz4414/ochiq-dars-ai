@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunʼiy intellekt taʼlimda — ochiq dars</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/*
+VOICE   — sodda, xalqchil, ilhomli: bo'lajak ustozlarga do'stona tilda
+IDEA    — yorqin «ustaxona»: har slayd — qo'lga olib ishlatsa bo'ladigan asbob
+PICTURE — 3D aylanuvchi asboblar halqasi, jonli demolar, rangli kartalar
+COLOUR  — oq maydon, siyoh #15162b, ko'k #3355ff, sariq #ffc53d, pushti #ff4f7b, yalpiz #12c39a, binafsha #7a5cff
+TYPE    — Unbounded (sarlavha), Manrope (matn), Scheherazade New (arabcha), JetBrains Mono (prompt)
+*/
+@font-face{font-family:'Scheherazade New';src:url(fonts/ScheherazadeNew-400.woff2) format('woff2');font-weight:400}
+@font-face{font-family:'Scheherazade New';src:url(fonts/ScheherazadeNew-700.woff2) format('woff2');font-weight:700}
+:root{--oq:#ffffff;--fon:#f4f6fb;--siyoh:#15162b;--xira:#5b6078;--chiziq:#15162b;
+  --kok:#3355ff;--sariq:#ffc53d;--pushti:#ff4f7b;--yalpiz:#12c39a;--bin:#7a5cff;--qovoq:#ff8a2b;--aksent:var(--kok);
+  --dis:'Unbounded','Manrope',sans-serif;--san:'Manrope',system-ui,sans-serif;--ar:'Scheherazade New','Amiri',serif;--mono:'JetBrains Mono',Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--fon);color:var(--siyoh);font-family:var(--san);overflow:hidden}
+.fon{position:fixed;inset:0;overflow:hidden;background:radial-gradient(circle,#15162b18 1.2px,transparent 1.3px) 0 0/28px 28px,var(--fon)}
+.fon i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;transition:background 1.2s}
+.fon i:nth-child(1){width:46vw;height:46vw;left:-12vw;top:-16vw;background:var(--aksent);animation:suz1 18s ease-in-out infinite}
+.fon i:nth-child(2){width:38vw;height:38vw;right:-10vw;bottom:-14vw;background:var(--sariq);animation:suz2 22s ease-in-out infinite}
+.fon i:nth-child(3){width:26vw;height:26vw;right:22vw;top:-8vw;background:var(--pushti);opacity:.32;animation:suz1 26s ease-in-out infinite reverse}
+@keyframes suz1{50%{transform:translate(8vw,6vw) scale(1.1)}}
+@keyframes suz2{50%{transform:translate(-6vw,-5vw) scale(.92)}}
+#sahna{position:absolute;left:50%;top:50%;width:1600px;height:900px;perspective:2200px}
+.slayd{position:absolute;inset:0;padding:70px 100px 86px;display:none;flex-direction:column;transform-style:preserve-3d;backface-visibility:hidden}
+.slayd.faol,.slayd.chiq{display:flex}
+.ar{font-family:var(--ar);direction:rtl}
+h1,h2{font-family:var(--dis);font-weight:700;letter-spacing:-.02em;line-height:1.06;text-wrap:balance}
+h2{font-size:54px;margin-bottom:18px}
+h2 i{font-style:normal;color:var(--oq);background:var(--aksent);padding:0 .22em;border-radius:.18em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.yuqori{display:inline-flex;align-self:flex-start;align-items:center;gap:10px;font:700 17px var(--san);background:var(--siyoh);color:#fff;border-radius:99px;padding:8px 18px 8px 12px;margin-bottom:18px}
+.yuqori::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--aksent)}
+.karta{background:var(--oq);border:2.5px solid var(--chiziq);border-radius:22px;padding:26px;box-shadow:6px 6px 0 var(--chiziq);position:relative}
+.grid{display:grid;gap:22px}
+.xira{color:var(--xira)}
+.btn{display:inline-flex;align-items:center;gap:10px;border:2.5px solid var(--siyoh);background:var(--sariq);color:var(--siyoh);border-radius:14px;padding:13px 24px;font:800 18px var(--san);cursor:pointer;box-shadow:4px 4px 0 var(--siyoh);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--siyoh)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--siyoh)}
+.btn.oq{background:#fff}
+.f{opacity:0;transform:translateY(26px) scale(.97);transition:opacity .55s,transform .7s cubic-bezier(.2,1.3,.4,1)}
+.f.v{opacity:1;transform:none}
+@keyframes portalK{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(150% at 50% 50%)}}
+@keyframes flipK{from{transform:rotateY(-80deg) translateZ(-300px);opacity:0}to{transform:none;opacity:1}}
+@keyframes flipC{to{transform:rotateY(80deg) translateZ(-300px);opacity:0}}
+@keyframes zoomK{from{transform:scale(1.3);opacity:0;filter:blur(20px)}to{transform:none;opacity:1;filter:none}}
+@keyframes zoomC{to{transform:scale(.75);opacity:0;filter:blur(12px)}}
+@keyframes wipeK{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
+@keyframes kubK{from{transform-origin:0 50%;transform:translateX(100%) rotateY(-90deg)}to{transform-origin:0 50%;transform:none}}
+@keyframes kubC{to{transform-origin:100% 50%;transform:translateX(-100%) rotateY(90deg)}}
+@keyframes turK{from{transform:translateY(100%) rotateX(-30deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes sonC{to{opacity:0}}
+.kir-portal{animation:portalK 1s cubic-bezier(.7,0,.2,1) both;z-index:2}
+.kir-flip{animation:flipK 1s cubic-bezier(.2,.8,.2,1) both}
+.kir-zoom{animation:zoomK .95s cubic-bezier(.2,.8,.2,1) both}
+.kir-wipe{animation:wipeK .95s cubic-bezier(.77,0,.18,1) both;z-index:2}
+.kir-kub{animation:kubK 1.05s cubic-bezier(.6,0,.2,1) both}
+.kir-tur{animation:turK .95s cubic-bezier(.2,.8,.2,1) both}
+.chiq-flip{animation:flipC .8s ease-in both}
+.chiq-zoom,.chiq-tur{animation:zoomC .8s ease-in both}
+.chiq-kub{animation:kubC 1.05s cubic-bezier(.6,0,.2,1) both}
+.chiq-portal,.chiq-wipe{animation:sonC 1s linear both}
+#pastki{position:fixed;left:0;right:0;bottom:0;height:6px;background:#15162b14;z-index:20}
+#pastki i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--kok),var(--bin),var(--pushti),var(--sariq));transition:width .7s}
+#hud{position:fixed;right:24px;bottom:18px;z-index:20;display:flex;align-items:center;gap:8px;font:800 14px var(--san)}
+#hud button{width:42px;height:42px;border-radius:12px;border:2px solid var(--siyoh);background:#fff;color:var(--siyoh);font-size:17px;cursor:pointer;box-shadow:3px 3px 0 var(--siyoh)}
+#hud button:hover{background:var(--sariq)}
+#bob{position:fixed;left:24px;bottom:20px;z-index:20;font:800 14px var(--san);background:#fff;border:2px solid var(--siyoh);border-radius:99px;padding:6px 14px}
+#izohlar{position:fixed;left:50%;bottom:24px;transform:translate(-50%,170%);width:min(980px,92vw);background:#fff;border:2.5px solid var(--siyoh);box-shadow:6px 6px 0 var(--siyoh);border-radius:16px;padding:18px 22px;font-size:17px;line-height:1.55;z-index:30;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#izohlar.ochiq{transform:translate(-50%,0)}
+#izohlar b{background:var(--sariq);padding:0 4px;border-radius:4px}
+#yordam{position:fixed;top:14px;right:20px;z-index:20;font:600 13px var(--san);color:var(--xira);opacity:0;transition:opacity .5s}
+body:hover #yordam{opacity:.85}
+kbd{border:1.5px solid var(--siyoh);border-radius:5px;padding:0 6px;font-family:var(--mono);font-size:12px;background:#fff}
+
+.muqova{align-items:center;justify-content:center;text-align:center;transform-style:flat}
+.halqa-qut{position:absolute;inset:0;perspective:1400px;pointer-events:none}
+.halqa-joy{position:absolute;left:50%;top:50%;transform-style:preserve-3d;transform:rotateX(-16deg) rotateZ(-4deg)}
+.halqa{transform-style:preserve-3d;animation:aylan 40s linear infinite}
+@keyframes aylan{to{transform:rotateY(-360deg)}}
+.halqa span{position:absolute;left:-95px;top:-28px;width:190px;height:56px;display:grid;place-items:center;border-radius:16px;border:2.5px solid var(--siyoh);font:800 20px var(--san);color:var(--siyoh)}
+.muqova>*:not(.halqa-qut){position:relative;z-index:3}
+.muqova .ust{display:inline-block;background:var(--siyoh);color:#fff;font:700 18px var(--san);letter-spacing:.12em;padding:10px 22px;border-radius:99px;margin-bottom:30px}
+.muqova h1{font-size:108px;line-height:1}
+.muqova h1 span{display:inline-block;background:var(--kok);color:#fff;padding:0 .2em .06em;border-radius:.16em;transform:rotate(-2deg);margin-top:12px;box-shadow:8px 8px 0 var(--siyoh)}
+.muqova .ost{margin-top:40px;font:700 26px var(--san);background:#fff;border:2.5px solid var(--siyoh);border-radius:18px;padding:14px 28px;box-shadow:5px 5px 0 var(--siyoh)}
+.muqova .ost b{color:#e0285a}
+
+.xor{align-items:center;justify-content:center;text-align:center}
+.xor .bosqich{font-size:170px;line-height:1.1;height:260px;display:grid;place-items:center}
+.xor .bosqich>*{grid-area:1/1;transition:opacity .8s,transform 1s cubic-bezier(.2,1.2,.3,1)}
+.xor .bosqich>*:not(.ha){opacity:0;transform:translateY(50px) scale(.8) rotate(-4deg)}
+.xor .arso{font-family:var(--ar)}
+.xor .lat{font:800 140px var(--dis);letter-spacing:-.03em}
+.xor .lat.k{color:var(--kok)}.xor .lat.p{color:#e0285a}
+.xor .lat.ai{color:#fff;background:var(--siyoh);padding:0 .3em;border-radius:.2em;box-shadow:10px 10px 0 var(--sariq)}
+.zanjir{display:flex;gap:12px;justify-content:center;margin-top:30px;font:700 19px var(--san)}
+.zanjir span{padding:10px 18px;border:2px solid var(--siyoh);border-radius:99px;background:#fff;transition:.4s}
+.zanjir span.on{background:var(--sariq);box-shadow:3px 3px 0 var(--siyoh)}
+.xor .izoh2{margin-top:32px;font-size:25px;max-width:1080px;line-height:1.5;min-height:80px;font-weight:600}
+
+.ikki{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;flex:1}
+.tarozi{height:450px}.tarozi svg{width:100%;height:100%;overflow:visible}
+.maqsad{display:flex;gap:18px;align-items:center;padding:16px 20px;margin-bottom:14px}
+.maqsad .r{flex:none;width:58px;height:58px;border-radius:16px;border:2.5px solid var(--siyoh);display:grid;place-items:center;font:800 26px var(--dis);background:var(--c)}
+.maqsad b{display:block;font:700 22px var(--dis);margin-bottom:3px}
+.maqsad p{font-size:18px;color:var(--xira);line-height:1.4;font-weight:600}
+
+.raqamlar{grid-template-columns:repeat(4,1fr);margin-top:20px}
+.raqam{min-height:370px;display:flex;flex-direction:column;background:var(--c);transition:transform .3s}
+.raqam .son{font:800 104px var(--dis);line-height:1;letter-spacing:-.04em}
+.raqam .son small{font-size:48px}
+.raqam .tavsif{font-size:20.5px;line-height:1.42;margin-top:14px;flex:1;font-weight:600}
+.raqam .kim{font-size:14.5px;border-top:2px dashed #15162b55;padding-top:10px;margin-top:12px;font-weight:700}
+.xulosa-qator{margin-top:30px;font:700 30px var(--dis);text-align:center}
+.xulosa-qator b{background:var(--pushti);color:#fff;padding:0 .2em;border-radius:.15em}
+
+.token-joy{display:grid;grid-template-columns:1.15fr 1fr;gap:46px;flex:1;align-items:center}
+.gap{font-size:44px;font-weight:800;line-height:1.5;min-height:230px;display:flex;align-items:center;flex-wrap:wrap;gap:0 14px}
+.gap.ar{font-family:var(--ar);font-size:68px;font-weight:400;direction:rtl}
+.gap .yangi{background:var(--yalpiz);color:#fff;padding:0 .2em;border-radius:.15em;animation:paydo .6s cubic-bezier(.2,1.4,.4,1)}
+.gap .kursor{display:inline-block;width:6px;height:56px;background:var(--kok);animation:milt 1s steps(1) infinite}
+@keyframes milt{50%{opacity:0}}
+@keyframes paydo{from{transform:scale(.4);opacity:0}}
+.ehtimol{display:flex;flex-direction:column;gap:14px}
+.e-qator{display:grid;grid-template-columns:220px 1fr 70px;align-items:center;gap:14px;font:800 20px var(--san)}
+.e-qator .so{font:800 23px var(--san);text-align:right}
+.e-qator .so.ar{font:700 36px var(--ar)}
+.e-qator .bar{height:26px;border-radius:9px;border:2px solid var(--siyoh);background:#fff;overflow:hidden}
+.e-qator .bar i{display:block;height:100%;width:0;background:var(--kok);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.e-qator.tanlov .bar i{background:var(--yalpiz)}
+.ogoh{border:2.5px solid var(--siyoh);background:#fff3f6;border-radius:16px;padding:16px 20px;font-size:20px;line-height:1.5;margin-top:22px;box-shadow:4px 4px 0 var(--pushti);font-weight:600}
+
+.solish{position:relative;flex:1;border-radius:24px;overflow:hidden;border:2.5px solid var(--siyoh);box-shadow:6px 6px 0 var(--siyoh);user-select:none;margin-top:4px}
+.qat{position:absolute;inset:0;padding:32px 46px;display:grid;grid-template-columns:1fr 1fr;gap:80px}
+.qat.chap{background:#d9f7ee}
+.qat.ong{background:#ffe1e8;clip-path:inset(0 0 0 var(--k,50%))}
+.qat .yarim{display:flex;flex-direction:column;gap:14px}
+.qat.chap .yarim:last-child,.qat.ong .yarim:first-child{visibility:hidden}
+.qat h3{font:800 38px var(--dis)}
+.dalil{background:#fff;border:2px solid var(--siyoh);border-radius:16px;padding:16px 20px}
+.dalil .kat{font:800 46px var(--dis);line-height:1}
+.dalil p{font-size:18px;line-height:1.45;margin-top:6px;font-weight:600}
+.dalil small{display:block;color:var(--xira);font-size:14px;margin-top:6px;font-weight:700}
+.tutqich{position:absolute;top:0;bottom:0;left:var(--k,50%);width:5px;margin-left:-2.5px;background:var(--siyoh);cursor:ew-resize;z-index:3}
+.tutqich::after{content:"⟷";position:absolute;top:50%;left:50%;width:66px;height:66px;margin:-33px;border-radius:50%;background:var(--sariq);border:3px solid var(--siyoh);display:grid;place-items:center;font-size:28px;font-weight:800}
+.oecd{margin-top:20px;font-size:22px;text-align:center;font-weight:700}
+.oecd b{background:var(--sariq);padding:0 6px;border-radius:6px}
+
+.miya-joy{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:26px;flex:1;align-items:stretch}
+.miya{display:flex;flex-direction:column;align-items:center;text-align:center}
+.miya svg{width:100%;height:250px}
+.miya b{font:800 26px var(--dis);margin-top:6px}
+.miya p{font-size:17.5px;color:var(--xira);margin-top:6px;line-height:1.45;font-weight:600}
+.qoida-katta{font:800 36px/1.18 var(--dis);margin-bottom:18px}
+.qoida-katta em{font-style:normal;background:var(--yalpiz);color:#fff;padding:0 .15em;border-radius:.12em}
+.royxat{list-style:none;display:flex;flex-direction:column;gap:14px;font-size:19px;line-height:1.45;font-weight:600}
+.royxat li{padding-left:32px;position:relative}
+.royxat li::before{content:"";position:absolute;left:0;top:7px;width:16px;height:16px;border-radius:5px;background:var(--aksent);border:2px solid var(--siyoh)}
+
+.kub-joy{display:grid;grid-template-columns:1fr 1.05fr;gap:60px;flex:1;align-items:center}
+.kub-sahna{height:520px;perspective:1600px;display:grid;place-items:center}
+.kub{width:380px;height:380px;position:relative;transform-style:preserve-3d;transition:transform 1.2s cubic-bezier(.3,1.3,.4,1)}
+.yuz{position:absolute;inset:0;border-radius:26px;padding:32px;display:flex;flex-direction:column;justify-content:space-between;border:3px solid var(--siyoh);backface-visibility:hidden;background:var(--c)}
+.yuz svg{width:80px;height:80px}
+.yuz b{font:800 30px/1.1 var(--dis)}
+.yuz q{font:500 16.5px/1.5 var(--mono);quotes:none;background:#ffffffcc;border-radius:12px;padding:12px 14px;border:2px solid var(--siyoh)}
+.yuz.y0{transform:translateZ(190px)}.yuz.y1{transform:rotateY(90deg) translateZ(190px)}.yuz.y2{transform:rotateY(180deg) translateZ(190px)}.yuz.y3{transform:rotateY(-90deg) translateZ(190px)}
+.yuz.y4{transform:rotateX(90deg) translateZ(190px)}.yuz.y5{transform:rotateX(-90deg) translateZ(190px);background:#fff}
+.rol-tugma{display:flex;flex-direction:column;gap:12px}
+.rol-tugma button{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center;text-align:left;background:#fff;border:2.5px solid var(--siyoh);border-radius:18px;padding:12px 18px;color:var(--siyoh);cursor:pointer;transition:.25s;font-family:var(--san)}
+.rol-tugma button .bl{width:52px;height:52px;border-radius:14px;border:2px solid var(--siyoh);background:var(--c);display:grid;place-items:center}
+.rol-tugma button .bl svg{width:30px;height:30px}
+.rol-tugma button b{font:800 20px var(--dis);display:block}
+.rol-tugma button span{font-size:16px;color:var(--xira);font-weight:600}
+.rol-tugma button.on{transform:translateX(12px);box-shadow:5px 5px 0 var(--siyoh);background:#fffbea}
+
+.asbob-joy{display:grid;grid-template-columns:1.3fr 1fr;gap:34px;flex:1;min-height:0}
+.filtr{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.filtr button{border:2px solid var(--siyoh);background:#fff;border-radius:99px;padding:8px 16px;font:800 15.5px var(--san);cursor:pointer;transition:.2s}
+.filtr button.on{background:var(--siyoh);color:#fff}
+.plitka{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;align-content:start}
+.pl{display:flex;align-items:center;gap:11px;background:#fff;border:2px solid var(--siyoh);border-radius:15px;padding:10px 12px;cursor:pointer;transition:transform .2s,opacity .3s,box-shadow .2s;text-align:left;font-family:var(--san);color:var(--siyoh)}
+.pl .m{flex:none;width:40px;height:40px;border-radius:11px;border:2px solid var(--siyoh);display:grid;place-items:center;font:800 15px var(--dis);background:var(--c)}
+.pl b{font:800 16px var(--san);display:block;line-height:1.15}
+.pl span span{font-size:12.5px;color:var(--xira);font-weight:700}
+.pl:hover{transform:translateY(-3px)}
+.pl.on{box-shadow:4px 4px 0 var(--siyoh);background:#fffbea}
+.pl.xir{opacity:.2;pointer-events:none}
+.tafsil{display:flex;flex-direction:column;gap:16px;background:var(--c,#fff)}
+.tafsil .bosh{display:flex;align-items:center;gap:16px}
+.tafsil .m{width:72px;height:72px;border-radius:18px;border:2.5px solid var(--siyoh);display:grid;place-items:center;font:800 26px var(--dis)}
+.tafsil h3{font:800 34px var(--dis);line-height:1.05}
+.tafsil .kim{font-weight:800;color:#15162bb0;margin-top:4px}
+.tafsil .nima{font-size:20.5px;line-height:1.5;font-weight:600}
+.tafsil .misol{background:#fff;border:2px solid var(--siyoh);border-radius:14px;padding:14px 16px;font:500 16.5px/1.5 var(--mono)}
+.tafsil .misol::before{content:"Masalan";display:block;font:800 12px var(--san);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;color:var(--xira)}
+.izoh-kichik{font-size:14px;color:var(--xira);margin-top:12px;font-weight:700}
+
+.nb{position:relative;flex:1}
+.nb svg.ch{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.nb .kitob{position:absolute;left:50%;top:50%;width:310px;transform:translate(-50%,-50%);text-align:center;background:var(--sariq);z-index:2}
+.nb .kitob .ik{font-size:56px;line-height:1}
+.nb .kitob b{font:800 23px var(--dis);display:block;margin-top:8px}
+.nb .kitob span{font-size:16px;font-weight:700}
+.nb .ch-k{position:absolute;width:290px;padding:16px 18px;z-index:2}
+.nb .ch-k b{font:800 19px var(--dis);display:flex;align-items:center;gap:10px}
+.nb .ch-k b em{font-style:normal;width:38px;height:38px;border-radius:10px;border:2px solid var(--siyoh);display:grid;place-items:center;background:var(--c);font-size:19px;flex:none}
+.nb .ch-k p{font-size:16px;line-height:1.4;margin-top:6px;color:var(--xira);font-weight:700}
+
+.cl-joy{display:grid;grid-template-columns:1fr 1fr;gap:40px;flex:1;align-items:stretch}
+.chat{display:flex;flex-direction:column;gap:14px;padding:22px}
+.xabar{max-width:90%;padding:14px 18px;border-radius:18px;border:2px solid var(--siyoh);font-size:18.5px;line-height:1.45;font-weight:600}
+.xabar.men{align-self:flex-end;background:var(--kok);color:#fff;border-bottom-right-radius:4px}
+.xabar.ai{background:#fff3e3;border-bottom-left-radius:4px}
+.oyin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#fff8dc;text-align:center;transition:background .3s}
+.oyin .soz{font:700 92px var(--ar);direction:rtl;line-height:1.3;background:#fff;border:2.5px solid var(--siyoh);border-radius:22px;padding:6px 40px;box-shadow:5px 5px 0 var(--siyoh)}
+.oyin .tugma{display:flex;gap:14px}
+.oyin .hisob{font:800 20px var(--dis)}
+.oyin .javob{min-height:30px;font-size:19px;font-weight:800}
+.yana{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.yana span{border:2px solid var(--siyoh);border-radius:99px;padding:8px 14px;background:#fff;font-weight:800;font-size:15.5px}
+
+.quvur{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:16px}
+.qd{display:flex;flex-direction:column;gap:10px;min-height:320px;background:var(--c);padding:20px}
+.qd .n{width:48px;height:48px;border-radius:50%;border:2.5px solid var(--siyoh);background:#fff;display:grid;place-items:center;font:800 22px var(--dis)}
+.qd b{font:800 19px/1.15 var(--dis)}
+.qd p{font-size:16px;line-height:1.42;font-weight:600}
+.qd .v{margin-top:auto;font:700 13px var(--mono);background:#fff;border:2px solid var(--siyoh);border-radius:10px;padding:6px 8px}
+.qd::after{content:"→";position:absolute;right:-19px;top:36px;width:28px;height:28px;border-radius:50%;background:var(--siyoh);color:#fff;display:grid;place-items:center;font-size:15px;z-index:3}
+.qd:last-child::after{display:none}
+.natija-qator{display:flex;align-items:center;gap:14px;margin-top:26px;flex-wrap:wrap}
+.natija-qator .sar{font:800 22px var(--dis)}
+.natija-qator span.t{border:2.5px solid var(--siyoh);border-radius:14px;padding:10px 16px;background:#fff;font:800 18px var(--san);box-shadow:3px 3px 0 var(--siyoh)}
+.tekshir{margin-left:auto;background:var(--pushti);color:#fff;border:2.5px solid var(--siyoh);border-radius:14px;padding:10px 16px;font:800 18px var(--san)}
+
+.goya{grid-template-columns:repeat(4,1fr);margin-top:8px;flex:1}
+.flip{perspective:1200px;cursor:pointer;min-height:290px}
+.flip .ich{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.3,1.25,.4,1)}
+.flip.ochiq .ich{transform:rotateY(180deg)}
+.flip .old,.flip .orqa{position:absolute;inset:0;border-radius:22px;padding:22px;backface-visibility:hidden;border:2.5px solid var(--siyoh);display:flex;flex-direction:column;box-shadow:5px 5px 0 var(--siyoh)}
+.flip .old{background:var(--c)}
+.flip .old .ik{font-size:72px;line-height:1}
+.flip .old b{font:800 22px/1.15 var(--dis);margin-top:auto}
+.flip .old span{font-size:15px;margin-top:8px;line-height:1.4;font-weight:800;color:#15162b99}
+.flip .orqa{transform:rotateY(180deg);background:#fff}
+.flip .orqa small{font:800 12px var(--san);letter-spacing:.08em;color:var(--xira);text-transform:uppercase}
+.flip .orqa p{font-size:16.5px;line-height:1.48;margin-top:8px;font-weight:600}
+.flip .orqa .vosita{margin-top:auto;font:800 13.5px var(--mono);background:var(--sariq);border:2px solid var(--siyoh);border-radius:10px;padding:6px 10px;align-self:flex-start}
+.flip .orqa .eh{font-size:13.5px;color:#e0285a;font-weight:800;margin-top:8px}
+
+.ssen{grid-template-columns:repeat(2,1fr);gap:14px;margin-top:4px}
+.ss{display:grid;grid-template-columns:60px 1fr;gap:18px;align-items:start;padding:20px 22px}
+.ss .ik{width:54px;height:54px;border-radius:16px;border:2.5px solid var(--siyoh);background:var(--c);display:grid;place-items:center;font-size:26px}
+.ss b{font:800 22px var(--dis)}
+.ss q{display:block;font:500 17px/1.5 var(--mono);color:#2a2d4a;margin-top:6px;quotes:none}
+
+.arab-joy{display:grid;grid-template-columns:1fr 1.1fr;gap:44px;flex:1}
+.model{display:grid;grid-template-columns:140px 1fr;gap:16px;align-items:center;padding:22px 22px;margin-bottom:18px}
+.model .nom{font:800 25px var(--dis)}
+.model p{font-size:17.5px;line-height:1.4;font-weight:600}
+.xato-matn{font:400 66px/1.8 var(--ar);direction:rtl;text-align:center}
+.xato-matn .x{color:#e0285a;text-decoration:underline wavy #e0285a 3px;text-underline-offset:16px}
+.zaif{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.zaif div{background:#fff;border:2px solid var(--siyoh);border-radius:16px;padding:20px 20px;font-size:18px;line-height:1.4;font-weight:600}
+.zaif div b{display:block;font:800 17px var(--dis);margin-bottom:4px;color:#e0285a}
+
+.prompt-joy{display:grid;grid-template-columns:320px 1fr;gap:40px;flex:1;margin-top:6px}
+.harf-qator{display:flex;flex-direction:column;gap:12px}
+.harf{display:grid;grid-template-columns:60px 1fr;align-items:center;gap:14px;padding:10px 14px;border-radius:16px;border:2.5px solid var(--siyoh);background:#fff;cursor:pointer;transition:.25s}
+.harf .bh{width:60px;height:60px;border-radius:14px;border:2px solid var(--siyoh);display:grid;place-items:center;font:800 28px var(--dis);background:var(--r)}
+.harf b{font:800 20px var(--dis);display:block}.harf span{font-size:14.5px;color:var(--xira);font-weight:700}
+.harf.yon{box-shadow:5px 5px 0 var(--siyoh);transform:translateX(8px)}
+.prompt-oyna{border-radius:22px;border:2.5px solid var(--siyoh);background:#fff;overflow:hidden;display:flex;flex-direction:column;box-shadow:6px 6px 0 var(--siyoh)}
+.oyna-bosh{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:2.5px solid var(--siyoh);background:var(--fon)}
+.oyna-bosh i{width:14px;height:14px;border-radius:50%;border:2px solid var(--siyoh);background:var(--pushti)}.oyna-bosh i:nth-child(2){background:var(--sariq)}.oyna-bosh i:nth-child(3){background:var(--yalpiz)}
+.almash{margin-left:auto;display:flex;border:2px solid var(--siyoh);border-radius:12px;overflow:hidden}
+.almash button{border:0;background:#fff;font:800 16px var(--san);padding:8px 20px;cursor:pointer}
+.almash button.on{background:var(--siyoh);color:#fff}
+.prompt-matn{padding:24px 30px;font:500 21px/1.6 var(--mono);flex:1}
+.prompt-matn .s{display:block;border-radius:10px;padding:6px 10px;margin:0 -10px 8px;transition:.35s}
+.prompt-matn .s[data-h]{background:var(--r);box-shadow:inset 0 0 0 2px var(--siyoh)}
+.zaif-p{font-size:30px;padding-top:30px}
+.baho{display:flex;align-items:center;gap:16px;padding:14px 30px;border-top:2.5px solid var(--siyoh);font:800 17px var(--san)}
+.baho .ch{flex:1;height:14px;border-radius:99px;border:2px solid var(--siyoh);overflow:hidden;background:#fff}
+.baho .ch i{display:block;height:100%;background:linear-gradient(90deg,var(--pushti),var(--sariq),var(--yalpiz));transition:width .8s}
+
+.media-joy{display:grid;grid-template-columns:460px 1fr;gap:48px;flex:1;align-items:center}
+.skaner{position:relative;height:520px;border-radius:26px;overflow:hidden;border:2.5px solid var(--siyoh);box-shadow:6px 6px 0 var(--siyoh);background:linear-gradient(160deg,#dfe6ff,#ffe3ec)}
+.skaner svg{position:absolute;inset:0;width:100%;height:100%}
+.skaner .chz{position:absolute;left:0;right:0;height:4px;background:var(--pushti);box-shadow:0 0 24px 6px #ff4f7b88;animation:skan 3.4s ease-in-out infinite}
+@keyframes skan{0%,100%{top:8%}50%{top:90%}}
+.skaner .tg{position:absolute;font:800 15px var(--mono);padding:6px 12px;border-radius:10px;background:#fff;border:2px solid var(--siyoh)}
+.xavf{grid-template-columns:1fr 1fr;gap:18px}
+.xavf .karta{padding:20px 22px;background:var(--c)}
+.xavf .karta>b{font:800 21px var(--dis);display:block;margin-bottom:6px}
+.xavf p{font-size:17px;line-height:1.45;font-weight:600}
+
+.sift{grid-template-columns:repeat(4,1fr);align-items:start;margin-top:4px}
+.sift .karta{background:var(--c)}
+.sift .hf{font:800 100px/1 var(--dis);color:#fff;-webkit-text-stroke:3px var(--siyoh)}
+.sift .karta>b{font:800 22px var(--dis);display:block;margin-top:10px}
+.sift .en{font-size:14px;font-weight:800;color:#15162b99}
+.sift p{font-size:17.5px;line-height:1.48;margin-top:10px;font-weight:600}
+.lateral{margin-top:24px;display:grid;grid-template-columns:auto 1fr;gap:30px;align-items:center}
+.oynalar{display:flex;gap:10px}
+.oynalar i{width:80px;height:100px;border-radius:12px;border:2.5px solid var(--siyoh);background:#fff;display:grid;place-items:center;font:800 26px var(--dis);font-style:normal}
+.oynalar i:nth-child(2){transform:translateY(-12px);background:var(--sariq)}.oynalar i:nth-child(3){transform:translateY(-24px);background:var(--yalpiz)}
+
+.etika-joy{display:grid;grid-template-columns:1.1fr 1fr;gap:44px;flex:1}
+.qoida5{display:flex;flex-direction:column;gap:10px}
+.qoida5>div{display:grid;grid-template-columns:54px 1fr;gap:16px;align-items:center;padding:16px 18px}
+.qoida5 .ik{width:54px;height:54px;border-radius:14px;border:2px solid var(--siyoh);background:var(--c);display:grid;place-items:center;font-size:26px}
+.qoida5 b{font:800 20px var(--dis)}.qoida5 p{font-size:16.5px;color:var(--xira);line-height:1.4;margin-top:2px;font-weight:600}
+.olchov5{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.olchov5 span{border:2px solid var(--siyoh);border-radius:99px;padding:6px 14px;font-size:15px;font-weight:800;background:#fff}
+.narvon{display:flex;flex-direction:column-reverse;gap:12px;margin-top:16px}
+.pog{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;border-radius:16px;padding:16px 20px;border:2.5px solid var(--siyoh);background:#fff;cursor:pointer;transition:.3s}
+.pog b{font:800 21px var(--dis)}
+.pog span{font-size:16.5px;line-height:1.4;font-weight:600}
+.pog:nth-child(1){margin-right:90px;background:#d9f7ee}.pog:nth-child(2){margin:0 45px;background:#fff1c9}.pog:nth-child(3){margin-left:90px;background:#ffe1e8}
+.pog:hover,.pog.on{box-shadow:5px 5px 0 var(--siyoh);transform:translate(-2px,-2px)}
+
+.uz-joy{display:grid;grid-template-columns:1fr 1fr;gap:56px;flex:1;align-items:center}
+.vaqt{position:relative;padding-left:40px;border-left:4px solid var(--siyoh);display:flex;flex-direction:column;gap:24px}
+.vaqt div{position:relative}
+.vaqt div::before{content:"";position:absolute;left:-54px;top:4px;width:24px;height:24px;border-radius:50%;background:var(--sariq);border:3px solid var(--siyoh)}
+.vaqt b{font:800 26px var(--dis)}
+.vaqt p{font-size:18.5px;line-height:1.45;margin-top:4px;font-weight:600}
+.kasb{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.kasb .karta{padding:20px;background:var(--c)}
+.kasb b{font:800 19px var(--dis);display:block;margin-bottom:6px}
+.kasb p{font-size:16px;line-height:1.4;font-weight:600}
+.formula{font:800 40px var(--dis);text-align:center;margin-bottom:24px}
+.formula i{font-style:normal;color:#e0285a}
+.formula em{font-style:normal;background:var(--kok);color:#fff;padding:0 .2em;border-radius:.15em}
+
+.qr-joy{display:grid;grid-template-columns:auto 1fr auto;gap:56px;flex:1;align-items:center}
+.qr{width:380px;height:380px;padding:20px;background:#fff;border-radius:26px;border:3px solid var(--siyoh);box-shadow:10px 10px 0 var(--kok);animation:tebran 5s ease-in-out infinite}
+@keyframes tebran{50%{transform:translateY(-10px) rotate(-1.5deg)}}
+.qr svg{width:100%;height:100%;shape-rendering:crispEdges}
+.vazifa{display:flex;flex-direction:column;gap:16px}
+.vazifa>div{display:grid;grid-template-columns:60px 1fr;gap:16px;align-items:center;padding:14px 18px}
+.vazifa .r{width:60px;height:60px;border-radius:16px;border:2.5px solid var(--siyoh);display:grid;place-items:center;font:800 28px var(--dis);background:var(--c)}
+.vazifa b{font:800 22px var(--dis);display:block}.vazifa span{font-size:17px;color:var(--xira);font-weight:700}
+.taymer{text-align:center}
+.taymer svg{width:280px;height:280px;transform:rotate(-90deg)}
+.taymer .vt{position:relative;font:800 62px var(--dis);margin-top:-185px;height:185px}
+.taymer .tb{display:flex;gap:10px;justify-content:center;margin-top:18px}
+.havola{font:700 14px var(--mono);color:var(--xira);margin-top:18px;text-align:center}
+
+.yakun{align-items:center;justify-content:center;text-align:center}
+.yakun .qalam{width:140px;height:140px;margin-bottom:22px}
+.uch{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;width:100%;max-width:1320px}
+.uch .karta{text-align:left;background:var(--c)}
+.uch b{font:800 26px var(--dis);display:block;margin-bottom:8px}
+.uch p{font-size:19px;line-height:1.45;font-weight:600}
+.yakun h2{margin-top:44px;font-size:64px}
+.manbalar{columns:2;column-gap:50px;font-size:17.5px;line-height:1.42;margin-top:4px;font-weight:600}
+.manbalar li{break-inside:avoid;margin:0 0 14px 22px}
+.manbalar a{color:var(--kok);text-decoration:none;word-break:break-all;font-size:13.5px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="fon"><i></i><i></i><i></i></div>
+<div id="yordam"><kbd>→</kbd> keyingi · <kbd>←</kbd> oldingi · <kbd>F</kbd> toʻliq ekran · <kbd>N</kbd> maʼruza izohi</div>
+
+<div id="sahna">
+
+<section class="slayd muqova" data-tr="zoom" data-bob="Kirish" data-aksent="#3355ff"
+ data-notes="<b>Salomlashish (1 daq).</b> Oʻzingizni tanishtiring. Atrofda aylanayotganlar — bugun tanishadigan AI asboblari. «Bugun texnologiya haqida emas, <b>oʻqish va oʻqitishning yangi usullari</b> haqida gaplashamiz — darsdan ertadan foydalanadigan narsalar bilan chiqasiz».">
+  <div class="halqa-qut"><div class="halqa-joy"><div class="halqa" id="halqa"></div></div></div>
+  <div class="ust">MEDIA SAVODXONLIK · OCHIQ DARS</div>
+  <h1>Sunʼiy intellekt<br><span>taʼlimda</span></h1>
+  <div class="ost">Qanotmi yoki qoʻltiqtayoq? — <b>boʻlajak ustozlar uchun amaliy dars</b></div>
+</section>
+
+<section class="slayd xor" data-tr="portal" data-bob="Kirish" data-aksent="#ffc53d"
+ data-notes="<b>Ilmoq.</b> Har bosishda soʻz oʻzgaradi. Al-Xorazmiy — IX asr, Bagʻdod. XII asrda asari lotinchaga «Algoritmi de numero Indorum» deb tarjima qilingan. Shundan «algorithm». Bugungi har qanday AI — algoritmlar majmui. <b>Savol bering:</b> «Demak, AI tarixi qayerdan boshlangan?»">
+  <div class="yuqori" style="align-self:center">Bir soʻzning ming yillik safari</div>
+  <div class="bosqich" id="xorB">
+    <span class="arso ha">الْخُوَارِزْمِيُّ</span>
+    <span class="lat k">Algoritmi</span>
+    <span class="lat p">algorithm</span>
+    <span class="lat ai">AI</span>
+  </div>
+  <div class="zanjir" id="xorZ"><span class="on">IX asr · Bagʻdod</span><span>XII asr · lotincha tarjima</span><span>Yangi davr · matematika</span><span>Bugun · sunʼiy intellekt</span></div>
+  <div class="izoh2" id="xorI"></div>
+</section>
+
+<section class="slayd" data-tr="flip" data-bob="Kirish" data-aksent="#12c39a"
+ data-notes="<b>Muammoli savol (2 daq).</b> Qoʻl koʻtaring: kim bugun AIʼdan foydalandi? Kim AI javobini boshqa joydan tekshirdi? Tarozi — dars davomida qaytamiz: AI qanot ham, qoʻltiqtayoq ham boʻlishi mumkin. Qaysi biri boʻlishi — <b>bizning usulimizga</b> bogʻliq.">
+  <div class="yuqori">Bugungi savol</div>
+  <div class="ikki">
+    <div>
+      <h2>AI — <i>qanot</i>mi yoki qoʻltiqtayoq?</h2>
+      <div class="tarozi"><svg viewBox="0 0 600 420">
+        <path d="M300 60 L300 350" stroke="#15162b" stroke-width="8" stroke-linecap="round"/>
+        <path d="M210 372 h180 l-22 -26 h-136z" fill="#ffc53d" stroke="#15162b" stroke-width="4" stroke-linejoin="round"/>
+        <circle cx="300" cy="58" r="16" fill="#ff4f7b" stroke="#15162b" stroke-width="4"/>
+        <g id="dastak" style="transform-origin:300px 70px;transition:transform 1.2s cubic-bezier(.3,1.4,.4,1)">
+          <path d="M70 70 H530" stroke="#15162b" stroke-width="8" stroke-linecap="round"/>
+          <path d="M70 70 L22 190 M70 70 L118 190 M530 70 L482 190 M530 70 L578 190" stroke="#15162b" stroke-width="2.5"/>
+          <path d="M8 190 Q70 250 132 190 Z" fill="#12c39a" stroke="#15162b" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M468 190 Q530 250 592 190 Z" fill="#ff4f7b" stroke="#15162b" stroke-width="4" stroke-linejoin="round"/>
+          <text x="70" y="290" text-anchor="middle" fill="#15162b" font-family="Unbounded" font-weight="800" font-size="26">qanot</text>
+          <text x="530" y="290" text-anchor="middle" fill="#15162b" font-family="Unbounded" font-weight="800" font-size="26">qoʻltiqtayoq</text>
+        </g>
+      </svg></div>
+    </div>
+    <div>
+      <div class="karta maqsad f"><div class="r" style="--c:#3355ff;color:#fff">1</div><div><b>Tushunasiz</b><p>AI qanday «oʻylaydi» va nega ishonch bilan adashadi.</p></div></div>
+      <div class="karta maqsad f"><div class="r" style="--c:#ffc53d">2</div><div><b>Dalilni bilasiz</b><p>Qachon AI oʻrgatadi, qachon dangasa qiladi — tadqiqotlar asosida.</p></div></div>
+      <div class="karta maqsad f"><div class="r" style="--c:#12c39a;color:#fff">3</div><div><b>Asbob tanlaysiz</b><p>NotebookLM, Claude va boshqa vositalar bilan kitob, video dars, test yasashni koʻrasiz.</p></div></div>
+      <div class="karta maqsad f"><div class="r" style="--c:#ff4f7b;color:#fff">4</div><div><b>Tekshirasiz</b><p>AI yaratgan matn, rasm va ovozni oddiy usul bilan tekshirasiz.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slayd" data-tr="kub" data-bob="Tushunish" data-aksent="#7a5cff"
+ data-notes="<b>Raqamlar (2 daq).</b> HEPI — Buyuk Britaniyadagi 1041 talaba (2024-yil dekabr); 2026-yilgi soʻrovda 95%. TALIS 2024 — OECDʼning oʻqituvchilar soʻrovi. EBU/BBC — 18 mamlakat, 14 til. <b>Xulosa:</b> hamma foydalanadi, lekin tekshirish odati orqada.">
+  <div class="yuqori">Raqamlarda</div>
+  <h2>Hamma ishlatadi. <i>Kim tekshiradi?</i></h2>
+  <div class="grid raqamlar">
+    <div class="karta raqam tilt" style="--c:#c9d4ff"><div class="son" data-son="92">0<small>%</small></div><div class="tavsif">talabalar oʻqishda AIʼdan foydalanadi (bir yil oldin — 66%)</div><div class="kim">HEPI talabalar soʻrovi, 2025</div></div>
+    <div class="karta raqam tilt" style="--c:#ffe9a8"><div class="son" data-son="88">0<small>%</small></div><div class="tavsif">talabalar baholanadigan topshiriqda AI ishlatgan (bir yil oldin — 53%)</div><div class="kim">HEPI talabalar soʻrovi, 2025</div></div>
+    <div class="karta raqam tilt" style="--c:#cdf5e8"><div class="son" data-son="37">0<small>%</small></div><div class="tavsif">oʻqituvchilar ishida AIʼdan foydalanadi; 72% — halollikdan xavotirda</div><div class="kim">OECD TALIS 2024</div></div>
+    <div class="karta raqam tilt" style="--c:#ffd6e0"><div class="son" data-son="45">0<small>%</small></div><div class="tavsif">AIʼning yangiliklar haqidagi javoblarida jiddiy xato bor edi (14 tilda)</div><div class="kim">EBU va BBC, 2025</div></div>
+  </div>
+  <div class="xulosa-qator f">Ishlatish — deyarli <b>hamma</b>. Tekshirish — hali ham kam.</div>
+</section>
+
+<section class="slayd" data-tr="wipe" data-bob="Tushunish" data-aksent="#12c39a"
+ data-notes="<b>AI qanday ishlaydi (4 daq).</b> Tugmani bosing. AI <b>bilmaydi</b> — keyingi soʻzni ehtimollik boʻyicha tanlaydi. 1-misol: «Assalomu alaykum, ahvollar…» — oson. 2-misol: Navoiy va sana — model ishonch bilan notoʻgʻri yilni aytishi mumkin. 3-misol: bayt muallifi. Foizlar koʻrgazmali, real model qiymatlari emas.">
+  <div class="yuqori">Mashina qanday «oʻylaydi»</div>
+  <h2>U <i>bilmaydi</i> — keyingi soʻzni taxmin qiladi</h2>
+  <div class="token-joy">
+    <div>
+      <div class="karta gap" id="gap"></div>
+      <div style="display:flex;gap:14px;margin-top:22px">
+        <button class="btn" id="tokBtn">Keyingi soʻzni topsin ▸</button>
+        <button class="btn oq" id="tokMisol">Boshqa misol ↻</button>
+      </div>
+    </div>
+    <div>
+      <div class="ehtimol" id="ehtimol"></div>
+      <p class="xira" style="font-size:14px;margin-top:12px;font-weight:700">Foizlar koʻrgazma uchun soddalashtirilgan.</p>
+      <div class="ogoh" id="tokOgoh"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slayd" data-tr="zoom" data-bob="Dalillar" data-aksent="#12c39a"
+ data-notes="<b>Tadqiqotlar (5 daq).</b> Tutqichni suring. CHAP — qanot: Garvard (Scientific Reports, 2025): 194 talaba, maxsus qurilgan AI-repetitor; oʻrganish 2 baravardan koʻp, vaqt kamroq. Nigeriya (Jahon banki, 2025): 6 hafta, oʻqituvchi rahbarligida — +0,31 SD. OʻNG — qoʻltiqtayoq: PNAS 2025, Turkiya, ~1000 oʻquvchi; cheklovsiz chatbot bilan imtihonda 17% yomonroq. <b>Farq — vositada emas, qanday ishlatishda.</b>">
+  <div class="yuqori">Tadqiqotlar nima deydi · 2025–2026</div>
+  <h2>Bitta vosita — <i>ikki xil natija</i></h2>
+  <div class="solish" id="solish">
+    <div class="qat chap"><div class="yarim">
+      <h3>↗ Qanot</h3>
+      <div class="dalil"><div class="kat" style="color:#0a9a79">×2+</div><p>Toʻgʻri qurilgan AI-repetitor bilan talabalar oddiy faol darsdagidan <b>ikki baravardan koʻp</b> oʻrgangan — kamroq vaqtda.</p><small>Kestin va b., Scientific Reports, 2025 · Garvard, 194 talaba</small></div>
+      <div class="dalil"><div class="kat" style="color:#0a9a79">+0,31</div><p>6 hafta, <b>oʻqituvchi rahbarligida</b> AI bilan ingliz tili — sezilarli oʻsish.</p><small>Jahon banki, 2025 · Nigeriya</small></div>
+    </div><div class="yarim"></div></div>
+    <div class="qat ong"><div class="yarim"></div><div class="yarim">
+      <h3>↘ Qoʻltiqtayoq</h3>
+      <div class="dalil"><div class="kat" style="color:#e0285a">−17%</div><p>Javobni tayyor beradigan chatbot bilan mashq qilganlar <b>AI olib qoʻyilganda</b> imtihonda yomonroq yozgan.</p><small>Bastani va b., PNAS, 2025 · Turkiya, ~1000 oʻquvchi</small></div>
+      <div class="dalil"><div class="kat" style="color:#c98a00">≈0</div><p>Javob bermay, <b>yoʻl koʻrsatadigan</b> «repetitor» varianti bu zararni deyarli yoʻqotgan.</p><small>Oʻsha tadqiqot</small></div>
+    </div></div>
+    <div class="tutqich"></div>
+  </div>
+  <div class="oecd f">OECD, 2026: <b>vazifani yaxshi bajarish ≠ oʻrganish.</b> Oʻqitish uchun qurilgan vositalar uzoqroq foyda beradi.</div>
+</section>
+
+<section class="slayd" data-tr="tur" data-bob="Dalillar" data-aksent="#ffc53d"
+ data-notes="<b>Kognitiv qarz (3 daq).</b> MIT Media Lab (2025, preprint, 54 kishi, EEG): oʻzi yozganlarda miya faolligi eng kuchli, ChatGPT guruhida eng sust; ular oʻz inshosidan iqtibos keltira olmagan. <b>Avval oʻzi yozib, keyin AI ishlatganlar</b> yaxshi natija bergan. Microsoft va CMU (CHI 2025, 319 kishi): AIʼga koʻr-koʻrona ishonch tanqidiy fikrlashni kamaytiradi. Vahima emas, tartib.">
+  <div class="yuqori">Miya va mashina</div>
+  <h2>Fikrni qarzga olsangiz, <i>foizi bilan</i> qaytarasiz</h2>
+  <div class="miya-joy">
+    <div class="karta miya" style="background:#fff1c9"><svg viewBox="0 0 300 260" id="miyaA"></svg><b>Avval oʻzim</b><p>Oʻzi yozganlarda miya bogʻlanishlari eng kuchli va keng.</p></div>
+    <div class="karta miya" style="background:#ffe1e8"><svg viewBox="0 0 300 260" id="miyaB"></svg><b>Darrov AI</b><p>AI guruhida bogʻlanishlar eng sust; koʻpchilik oʻz matnini eslay olmagan.</p></div>
+    <div>
+      <div class="qoida-katta">Qoida: <em>avval miya,</em> keyin mashina.</div>
+      <ul class="royxat">
+        <li class="f">Avval oʻzi yozib, keyin AI ishlatganlarda xotira va faollik yaxshiroq. <span class="xira">— MIT, 2025</span></li>
+        <li class="f">AIʼga koʻr-koʻrona ishongan sari tanqidiy fikrlash kamaygan. <span class="xira">— Microsoft va CMU, 2025</span></li>
+        <li class="f">Demak: qoralama — sizdan, tahlil va tanqid — AI bilan.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slayd" data-tr="flip" data-bob="Usul" data-aksent="#7a5cff"
+ data-notes="<b>4 rol (4 daq).</b> Rollarni bosib kubni aylantiring. Har biri AIʼni <b>oʻrgatuvchi</b> qiladi. Koʻp chatbotlarda maxsus oʻrganish rejimi bor: ChatGPT «Study mode», Gemini «Guided Learning», Claude «Learning». Oxirgisi — taqiqlangan rol. Soʻrang: siz AIʼni koʻpincha qaysi rolda ishlatasiz?">
+  <div class="yuqori">Usul</div>
+  <h2>AIʼga <i>toʻgʻri rol</i> bering</h2>
+  <div class="kub-joy">
+    <div class="rol-tugma" id="rollar"></div>
+    <div class="kub-sahna"><div class="kub" id="kub"></div></div>
+  </div>
+</section>
+
+<section class="slayd" data-tr="portal" data-bob="Asboblar" data-aksent="#3355ff"
+ data-notes="<b>Asboblar xaritasi (6 daq).</b> Yuqoridagi tugmalar bilan saralang: oʻrganish, dars tayyorlash, kontent, ilmiy ish, til amaliyoti. Har bir asbobni bosing — oʻngda nima qila olishi va misol chiqadi. Talabalardan soʻrang: qaysi birini birinchi bor eshityapsiz? <b>Koʻpchiligida bepul tarif bor; imkoniyat va narxlar tez oʻzgaradi.</b>">
+  <div class="yuqori">Asboblar xaritasi · bosib koʻring</div>
+  <h2>Qaysi ishga — <i>qaysi asbob?</i></h2>
+  <div class="asbob-joy">
+    <div style="min-height:0">
+      <div class="filtr" id="filtr"></div>
+      <div class="plitka" id="plitka"></div>
+      <div class="izoh-kichik">Koʻpchiligida bepul tarif bor. Imkoniyat va narxlar tez oʻzgaradi — rasmiy saytdan tekshiring.</div>
+    </div>
+    <div class="karta tafsil" id="tafsil"></div>
+  </div>
+</section>
+
+<section class="slayd" data-tr="zoom" data-bob="Asboblar" data-aksent="#ffc53d"
+ data-notes="<b>NotebookLM (4 daq).</b> Googleʼning vositasi. Eng muhimi: u <b>faqat siz yuklagan manbalar asosida</b> javob beradi va har gapiga iqtibos koʻrsatadi — shuning uchun toʻqib yuborishi kamroq. Bitta kitob yoki maqolalar toʻplamidan 7 xil material: konspekt, savol-javob, audio podkast (ikki kishi suhbati), video tushuntirish, aqliy xarita, kartochkalar, test. Bosib bittalab chiqaring. Misol: diplom uchun 10 ta maqolani yuklab, «qaysi masalada kelishmaydi?» deb soʻrash.">
+  <div class="yuqori">Yaqindan tanishuv · NotebookLM</div>
+  <h2>Bitta kitob → <i>7 xil oʻquv material</i></h2>
+  <div class="nb" id="nb">
+    <svg class="ch" id="nbChiz"></svg>
+    <div class="karta kitob"><div class="ik">📚</div><b>Sizning manbangiz</b><span>kitob, PDF, maqola, YouTube havola, audio</span></div>
+  </div>
+</section>
+
+<section class="slayd" data-tr="kub" data-bob="Asboblar" data-aksent="#ff8a2b"
+ data-notes="<b>Claude (4 daq).</b> Claude oddiy gap bilan <b>ishlaydigan narsa</b> yasab beradi: interaktiv test, oʻyin, mashq sahifasi, taqdimot, qoʻllanma kitob (PDF). Chapda soʻrov, oʻngda natija — oʻyinni sinab koʻring: soʻz quyosh harfi bilanmi yoki oy harfi bilan? Aytib oʻting: <b>shu taqdimot va QR mashgʻuloti ham AI yordamida yasalgan</b>, mazmunini esa ustoz tekshirgan. Learning rejimi — javobni emas, yoʻlni koʻrsatadi. Loyihalar (Projects) — oʻz materiallaringizni bir joyda saqlab, doim ular asosida ishlash.">
+  <div class="yuqori">Yaqindan tanishuv · Claude</div>
+  <h2>Gapirasiz — u <i>yasab beradi</i></h2>
+  <div class="cl-joy">
+    <div style="display:flex;flex-direction:column">
+      <div class="karta chat">
+        <div class="xabar men">Arab tilidagi quyosh va oy harflari boʻyicha talabalar uchun kichik oʻyin yasab ber. Toʻgʻri-notoʻgʻrini koʻrsatsin, ball hisoblasin.</div>
+        <div class="xabar ai">Mana tayyor oʻyin → Soʻz chiqadi, talaba tugmani bosadi, darhol javob va izoh koʻradi. Soʻzlarni almashtirish uchun roʻyxatingizni yuboring.</div>
+      </div>
+      <div class="yana"><span>📘 Qoʻllanma kitob (PDF)</span><span>🎞️ Taqdimot</span><span>✅ Interaktiv test</span><span>🃏 Lugʻat oʻyini</span><span>🧭 Learning rejimi</span><span>🗂️ Loyihalar</span></div>
+      <p class="xira" style="margin-top:14px;font-size:16.5px;font-weight:800">Shu taqdimot va QR mashgʻuloti ham AI yordamida yasalgan — mazmuni esa tekshirilgan.</p>
+    </div>
+    <div class="karta oyin" id="oyin">
+      <div class="hisob" id="oyHisob">Ball: 0</div>
+      <div class="soz" id="oySoz"></div>
+      <div class="tugma"><button class="btn" id="oyQ">☀️ Quyosh harfi</button><button class="btn oq" id="oyO">🌙 Oy harfi</button></div>
+      <div class="javob" id="oyJavob">«al» oʻqiladimi yoki yoʻqmi — tanlang</div>
+    </div>
+  </div>
+</section>
+
+<section class="slayd" data-tr="wipe" data-bob="Asboblar" data-aksent="#ff4f7b"
+ data-notes="<b>Video dars va qoʻllanma kitob (5 daq).</b> Talabalar buni tasavvur ham qilmasligi mumkin: bitta mavzudan bir-ikki kunda toʻliq oʻquv toʻplami. 1) Manba — kitob yoki oʻz darsingiz yozuvi. 2) Ovozni matnga — TurboScribe/Whisper. 3) Tahlil — NotebookLM. 4) Qoʻllanma kitob — Claude: matn, tarjima, sxemalar, PDF. 5) Slayd va sxema — Gamma, Canva, Napkin. 6) Ovoz va video — oʻz ovozingiz yoki ElevenLabs, CapCut subtitr. <b>Har qadamda ustoz tekshiradi</b> — AI qoralama beradi.">
+  <div class="yuqori">Tasavvur qiling</div>
+  <h2>Bir mavzudan — <i>video dars va kitob</i></h2>
+  <div class="quvur" id="quvur"></div>
+  <div class="natija-qator f">
+    <span class="sar">Natija:</span><span class="t">📘 Qoʻllanma kitob</span><span class="t">🎬 Video dars</span><span class="t">🎧 Audio</span><span class="t">✅ Test</span>
+    <span class="tekshir">⚠ Har qadamda ustoz tekshiradi</span>
+  </div>
+</section>
+
+<section class="slayd" data-tr="flip" data-bob="Asboblar" data-aksent="#7a5cff"
+ data-notes="<b>Siz bilmagan imkoniyatlar (4 daq).</b> Kartalarni bosing — orqasida qanday qilish va qaysi asbob. Talabalardan qaysi biri eng qiziq boʻlganini soʻrang.">
+  <div class="yuqori">Kartani bosing</div>
+  <h2>Bunisini <i>bilarmidingiz?</i></h2>
+  <div class="grid goya" id="goya"></div>
+</section>
+
+<section class="slayd" data-tr="kub" data-bob="Amaliyot" data-aksent="#12c39a"
+ data-notes="<b>Arab tili ustozi uchun (4 daq).</b> 8 ta tayyor soʻrov namunasi. Har birida bitta qoida: <b>AI qoralama beradi, ustoz tasdiqlaydi.</b> Talabalarga shu namunalarni QR mashgʻulotda sinab koʻrishni ayting.">
+  <div class="yuqori">Arab tili ustozi uchun</div>
+  <h2>Ertaga darsda qoʻllang: <i>8 ta tayyor soʻrov</i></h2>
+  <div class="grid ssen" id="ssen"></div>
+</section>
+
+<section class="slayd" data-tr="zoom" data-bob="Amaliyot" data-aksent="#ff4f7b"
+ data-notes="<b>Arab tili va AI (3 daq).</b> Arab tiliga maxsus modellar bor: Jais (BAA), ALLaM (Saudiya), Fanar (Qatar). Lekin har qanday model 4 joyda adashadi. Ekrandagi gapda xatoni soʻrang: الكتابُ — mafʼul bih, mansub boʻlishi kerak. Filolog — AIʼning eng yaxshi tekshiruvchisi.">
+  <div class="yuqori">Bizning soha</div>
+  <h2>Arab tilida AI: kuchli, lekin <i>beayb emas</i></h2>
+  <div class="arab-joy">
+    <div>
+      <div class="karta model" style="background:#c9d4ff"><div class="nom">Jais</div><p>Arab va ingliz tillari uchun ochiq modellar oilasi (BAA)</p></div>
+      <div class="karta model" style="background:#fff1c9"><div class="nom">ALLaM</div><p>Saudiya Arabistoni (SDAIA) modeli</p></div>
+      <div class="karta model" style="background:#cdf5e8"><div class="nom">Fanar</div><p>Qatar (QCRI) — arab tili va lahjalari uchun</p></div>
+      <div class="karta model"><div class="nom">+ yana</div><p>ChatGPT, Gemini, Claude ham arabchada kuchli — lekin <b>hammasini tekshirish kerak</b></p></div>
+    </div>
+    <div>
+      <div class="karta"><div class="xato-matn">قَرَأْتُ <span class="x" id="xs">الْكِتَابُ</span> كُلَّهُ</div>
+        <p style="text-align:center;font-size:19px;font-weight:700">AI shunday harakat qoʻydi. Xato qayerda? <button class="btn" id="xatoBtn" style="padding:7px 16px;font-size:16px;margin-left:8px">Koʻrsat</button></p></div>
+      <div class="zaif">
+        <div class="f"><b>Harakat va iʼrob</b>Fatha va zamma adashadi, ayniqsa uzun gapda.</div>
+        <div class="f"><b>Notoʻgʻri muallif</b>Sheʼr va hikmatni boshqa kishiga bogʻlaydi.</div>
+        <div class="f"><b>Toʻqilgan manba</b>Yoʻq kitob, jild va sahifani aytadi.</div>
+        <div class="f"><b>Lahja aralashuvi</b>Adabiy tilga soʻzlashuv shakllari kiradi.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slayd" data-tr="wipe" data-bob="Amaliyot" data-aksent="#ffc53d"
+ data-notes="<b>Yaxshi soʻrov (4 daq).</b> Avval «Zaif» — natija umumiy boʻladi. Keyin «Kuchli»ga oʻting va harflarni bosib koʻrsating: Rol, Vazifa, Kontekst, Format, Cheklov. Birinchi javob — qoralama: <b>soʻra → tekshir → aniqlashtir.</b>">
+  <div class="yuqori">5 qismli formula</div>
+  <h2>Yaxshi savol — <i>yarim ilm</i></h2>
+  <div class="prompt-joy">
+    <div class="harf-qator" id="harflar">
+      <div class="harf" data-h="r" style="--r:#ffc53d"><div class="bh">R</div><div><b>Rol</b><span>Kim boʻlib javob bersin</span></div></div>
+      <div class="harf" data-h="v" style="--r:#12c39a"><div class="bh">V</div><div><b>Vazifa</b><span>Aniq nima qilsin</span></div></div>
+      <div class="harf" data-h="k" style="--r:#b9a6ff"><div class="bh">K</div><div><b>Kontekst</b><span>Kim uchun, qaysi daraja</span></div></div>
+      <div class="harf" data-h="f" style="--r:#8fb0ff"><div class="bh">F</div><div><b>Format</b><span>Jadval, roʻyxat, hajm</span></div></div>
+      <div class="harf" data-h="c" style="--r:#ff9db5"><div class="bh">C</div><div><b>Cheklov</b><span>Nima qilmasin, nimani belgilasin</span></div></div>
+    </div>
+    <div class="prompt-oyna">
+      <div class="oyna-bosh"><i></i><i></i><i></i><div class="almash"><button id="pZaif">Zaif</button><button id="pKuchli" class="on">Kuchli</button></div></div>
+      <div class="prompt-matn" id="pMatn">
+        <span class="s" data-k="r" style="--r:#ffc53d">Sen — 15 yillik tajribali arab tili metodistisan.</span>
+        <span class="s" data-k="v" style="--r:#12c39a">«Hozirgi-kelasi zamon feʼli» mavzusida 45 daqiqalik dars rejasini tuz.</span>
+        <span class="s" data-k="k" style="--r:#b9a6ff">Oʻquvchilar: 9-sinf, ona tili oʻzbek, boshlangʻich daraja; oʻtgan darsda oʻtgan zamon oʻtilgan.</span>
+        <span class="s" data-k="f" style="--r:#8fb0ff">Format: jadval — bosqich | vaqt | faoliyat | harakatli misol.</span>
+        <span class="s" data-k="c" style="--r:#ff9db5">Misollarni kundalik hayotdan ol. Ishonching komil boʻlmagan joyni «tekshirilsin» deb belgila.</span>
+      </div>
+      <div class="baho"><span>Aniqlik</span><div class="ch"><i id="pBaho" style="width:100%"></i></div><b id="pBahoM">5/5</b></div>
+    </div>
+  </div>
+</section>
+
+<section class="slayd" data-tr="zoom" data-bob="Tekshirish" data-aksent="#ff4f7b"
+ data-notes="<b>Media savodxonlik (4 daq).</b> AI endi media muallifi: matn, rasm, ovoz, video. Ovoz klonlash: «onajon, qiyin ahvoldaman, pul yuboring» qoʻngʻiroqlari — oilada <b>maxfiy soʻz</b> kelishib qoʻying. Shaxsiy rasmlarni ochiq profilga joylamang — deepfake xavfi. C2PA (Content Credentials) — fayl qanday yaratilganini koʻrsatuvchi belgi.">
+  <div class="yuqori">Media savodxonlik</div>
+  <h2>AI — endi <i>media muallifi</i></h2>
+  <div class="media-joy">
+    <div class="skaner">
+      <svg viewBox="0 0 460 520">
+        <path d="M230 100c60 0 100 44 100 108 0 56-28 100-66 116v26c72 14 130 50 154 116H42c24-66 82-102 154-116v-26c-38-16-66-60-66-116 0-64 40-108 100-108z" fill="#fff" stroke="#15162b" stroke-width="4"/>
+        <g stroke="#3355ff" stroke-width="2" fill="none" stroke-dasharray="5 8"><path d="M130 208h200M154 160h152M146 266h168"/><circle cx="230" cy="208" r="132"/></g>
+        <g fill="#ff4f7b" stroke="#15162b" stroke-width="2"><circle cx="188" cy="208" r="7"/><circle cx="272" cy="208" r="7"/><circle cx="230" cy="254" r="6"/></g>
+      </svg>
+      <div class="chz"></div>
+      <div class="tg" style="left:18px;top:22px;color:#e0285a">SINTETIKMI? 63%</div>
+      <div class="tg" style="right:18px;top:72px">MANBA: NOMAʼLUM</div>
+      <div class="tg" style="left:18px;bottom:24px;color:#3355ff">C2PA BELGISI: YOʻQ</div>
+    </div>
+    <div class="grid xavf">
+      <div class="karta f" style="--c:#ffe1e8"><b>Soxta video va rasm</b><p>Hech qachon boʻlmagan voqealar. Shaxsiy rasmlaringizni ochiq profilga joylamang.</p></div>
+      <div class="karta f" style="--c:#fff1c9"><b>Ovoz klonlash</b><p>Yaqin kishi «ovozi» bilan pul soʻrash. Oilada maxfiy soʻz kelishib qoʻying, qayta qoʻngʻiroq qiling.</p></div>
+      <div class="karta f" style="--c:#c9d4ff"><b>Ishonchli yolgʻon</b><p>Yangiliklar haqidagi AI javoblarining 45 foizida jiddiy xato topilgan.</p></div>
+      <div class="karta f" style="--c:#cdf5e8"><b>Kelib chiqish belgisi</b><p>C2PA — fayl qayerda va qanday yaratilganini koʻrsatadi. Belgi yoʻqligi — tekshirish uchun signal.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slayd" data-tr="portal" data-bob="Tekshirish" data-aksent="#12c39a"
+ data-notes="<b>SIFT usuli (4 daq).</b> Mike Caulfield usuli: 4 qadam. Asosiy gʻoya — <b>lateral oʻqish</b>: tajribali tekshiruvchilar shubhali sahifani ichidan emas, yangi oynalarda boshqa manbalardan tekshiradi. Ishora sifatida: arab ilmiy merosida ham xabarni qabul qilishdan oldin aniqlab olish (tasabbut) manba tanqidining asosi boʻlgan.">
+  <div class="yuqori">Tekshirishning 4 qadami</div>
+  <h2>SIFT: <i>avval aniqla, keyin ishon</i></h2>
+  <div class="grid sift">
+    <div class="karta f" style="--c:#ffe1e8"><div class="hf">S</div><b>Toʻxta</b><div class="en">Stop</div><p>Hayajonlantirgan xabarni darrov ulashmang. Bu manbani bilasizmi?</p></div>
+    <div class="karta f" style="--c:#fff1c9"><div class="hf">I</div><b>Manbani oʻrgan</b><div class="en">Investigate</div><p>Muallif kim? Yangi oynada u haqda boshqalar nima deydi?</p></div>
+    <div class="karta f" style="--c:#c9d4ff"><div class="hf">F</div><b>Boshqa manba top</b><div class="en">Find better coverage</div><p>Ishonchli nashrlar, rasmiy saytlar buni tasdiqlaydimi?</p></div>
+    <div class="karta f" style="--c:#cdf5e8"><div class="hf">T</div><b>Asliga qayt</b><div class="en">Trace</div><p>Iqtibos, rasm, raqam — aslida qanday? AI aytgan manba <b>umuman bormi</b>?</p></div>
+  </div>
+  <div class="karta lateral f"><div class="oynalar"><i>?</i><i></i><i></i></div>
+    <div><b style="font:800 26px var(--dis)">Lateral oʻqish</b><p style="font-size:20px;line-height:1.5;margin-top:6px;font-weight:600">Tajribali tekshiruvchilar sahifa ichida qolmaydi: <b>yangi oynalar ochib</b>, u haqda boshqalar nima deyishini koʻradi. AI javobini ham shunday — <b>yonidan</b> tekshiring.</p><p class="xira" style="font-size:14px;margin-top:6px;font-weight:700">Caulfield va Wineburg, 2025</p></div></div>
+</section>
+
+<section class="slayd" data-tr="flip" data-bob="Masʼuliyat" data-aksent="#7a5cff"
+ data-notes="<b>Odob va UNESCO (3 daq).</b> 5 qoida — ustozning shaxsiy kodeksi. Oʻngda: UNESCOʻning oʻqituvchilar uchun AI kompetensiyalari (2024): 5 yoʻnalish, 3 pogʻona — Egallash, Chuqurlashtirish, Yaratish. Soʻrang: «Siz qaysi pogʻonadasiz?»">
+  <div class="yuqori">Masʼuliyat</div>
+  <h2>Ustozning <i>raqamli odobi</i></h2>
+  <div class="etika-joy">
+    <div class="qoida5" id="qoida5"></div>
+    <div class="karta">
+      <b style="font:800 19px var(--dis)">UNESCO · Oʻqituvchining AI kompetensiyalari (2024)</b>
+      <div class="olchov5"><span>Insonga yoʻnaltirilgan qarash</span><span>AI etikasi</span><span>AI asoslari</span><span>AI pedagogikasi</span><span>Kasbiy oʻsish</span></div>
+      <div class="narvon" id="narvon">
+        <div class="pog"><b>Egallash</b><span>Tushunaman, xavfsiz ishlataman</span></div>
+        <div class="pog"><b>Chuqurlashtirish</b><span>Darsim va baholashga ongli qoʻshaman</span></div>
+        <div class="pog"><b>Yaratish</b><span>Yangi usul yarataman, hamkasblarga oʻrgataman</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slayd" data-tr="zoom" data-bob="Kelajak" data-aksent="#3355ff"
+ data-notes="<b>Kelajak (3 daq).</b> 2024-yil 14-oktabr — PQ-358: 2030-yilgacha AI strategiyasi; taʼlimga AI va oʻqituvchilarni qayta tayyorlash. Filolog + AI = kam uchraydigan mutaxassis. <b>AI sizni almashtirmaydi — AIʼni biladigan hamkasbingiz almashtirishi mumkin.</b>">
+  <div class="yuqori">Kelajak</div>
+  <h2>Filolog + AI = <i>noyob mutaxassis</i></h2>
+  <div class="uz-joy">
+    <div class="vaqt">
+      <div class="f"><b>IX asr</b><p>Xorazmiy — algoritm asoslari. Bagʻdod — tarjima va ilm markazi.</p></div>
+      <div class="f"><b>2024</b><p>UNESCO — ustoz va talabalar uchun AI kompetensiyalari. Oʻzbekiston — 2030-yilgacha AI strategiyasi (PQ-358): taʼlimga AI, oʻqituvchilarni qayta tayyorlash.</p></div>
+      <div class="f"><b>Bugun · Siz</b><p>Tilni chuqur biladigan va AI bilan ishlay oladigan ustoz.</p></div>
+    </div>
+    <div>
+      <div class="formula">Til <i>+</i> usul <i>+</i> <em>AI</em></div>
+      <div class="kasb">
+        <div class="karta f" style="--c:#c9d4ff"><b>AI-savodli ustoz</b><p>Darsni har bir oʻquvchiga moslaydi.</p></div>
+        <div class="karta f" style="--c:#fff1c9"><b>Tarjima muharriri</b><p>Mashina tarjimasini tahrir qiladi va baholaydi.</p></div>
+        <div class="karta f" style="--c:#cdf5e8"><b>Til maʼlumotlari mutaxassisi</b><p>Arabcha matnlar bazasi, AI javoblarini baholash.</p></div>
+        <div class="karta f" style="--c:#ffe1e8"><b>Raqamli kontent muallifi</b><p>Video dars, qoʻllanma kitob, oʻquv ilova.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slayd" data-tr="portal" data-bob="Mashgʻulot" data-aksent="#12c39a"
+ data-notes="<b>Interaktiv mashgʻulot (7–8 daq).</b> QRʼni skanerlang. 1) «Haqiqatmi?» — 6 ta AI javobini baholash. 2) Soʻrov (prompt) yigʻish. 3) 3-2-1 chiptasi. Taymerni yoqing. Keyin 2–3 talabadan natija soʻrang.">
+  <div class="yuqori">Endi navbat sizda</div>
+  <h2>Telefonni oling — <i>AI-tekshiruvchi</i></h2>
+  <div class="qr-joy">
+    <div><div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" class="segno"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#15162b" d="M2 2.5h7m1 0h1m2 0h1m2 0h2m1 0h3m1 0h1m1 0h1m2 0h7m-33 1h1m5 0h1m2 0h1m5 0h2m1 0h1m2 0h1m2 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m3 0h4m3 0h3m3 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m3 0h4m3 0h2m4 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m2 0h1m1 0h5m1 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m2 0h2m4 0h1m2 0h2m4 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-24 1h2m2 0h1m1 0h1m2 0h1m2 0h2m1 0h1m-24 1h7m1 0h1m2 0h1m1 0h2m1 0h1m2 0h1m1 0h3m2 0h2m3 0h1m-32 1h2m5 0h1m2 0h2m1 0h2m1 0h3m2 0h2m2 0h2m1 0h2m1 0h1m-33 1h2m1 0h4m1 0h4m2 0h4m2 0h3m2 0h2m1 0h1m1 0h2m-32 1h1m9 0h3m2 0h1m5 0h2m2 0h2m1 0h3m-30 1h4m1 0h3m1 0h2m3 0h2m1 0h1m3 0h1m1 0h1m2 0h3m1 0h1m-31 1h1m1 0h3m3 0h1m4 0h1m2 0h4m2 0h1m2 0h1m4 0h2m-32 1h1m1 0h2m1 0h5m6 0h1m2 0h1m3 0h3m3 0h2m-30 1h4m1 0h4m1 0h2m1 0h3m2 0h2m2 0h7m-29 1h3m1 0h1m5 0h1m1 0h2m1 0h1m1 0h2m1 0h2m1 0h1m1 0h3m2 0h1m-33 1h5m2 0h4m1 0h1m3 0h2m1 0h1m1 0h1m1 0h1m2 0h2m1 0h4m-33 1h1m2 0h5m1 0h4m2 0h2m1 0h1m2 0h2m1 0h5m1 0h2m-28 1h2m4 0h3m7 0h2m3 0h7m-31 1h2m2 0h2m1 0h1m2 0h2m1 0h3m5 0h1m1 0h2m1 0h3m2 0h1m-33 1h2m5 0h1m1 0h2m1 0h3m1 0h4m3 0h1m2 0h1m2 0h2m1 0h1m-33 1h1m1 0h2m2 0h1m1 0h4m2 0h2m1 0h2m1 0h2m5 0h5m-32 1h1m2 0h3m1 0h1m7 0h1m1 0h1m1 0h1m1 0h5m2 0h3m1 0h1m-33 1h1m1 0h3m1 0h2m2 0h1m1 0h1m1 0h2m1 0h1m2 0h1m1 0h1m1 0h5m2 0h2m-25 1h2m1 0h1m1 0h1m2 0h1m2 0h1m1 0h2m1 0h1m3 0h1m1 0h1m1 0h1m-33 1h7m1 0h3m1 0h3m1 0h2m3 0h1m1 0h2m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h1m1 0h1m1 0h3m5 0h5m3 0h5m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h4m2 0h1m3 0h1m1 0h1m1 0h6m1 0h1m-32 1h1m1 0h3m1 0h1m1 0h3m2 0h1m2 0h2m1 0h2m1 0h1m2 0h1m2 0h1m1 0h1m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h3m8 0h1m1 0h2m-28 1h1m5 0h1m1 0h1m1 0h1m1 0h3m4 0h1m1 0h1m3 0h2m1 0h1m1 0h1m-31 1h7m7 0h2m4 0h1m2 0h5m3 0h1"/></svg></div><div class="havola">abdulaziz4414.github.io/ochiq-dars-ai</div></div>
+    <div class="vazifa">
+      <div class="karta"><div class="r" style="--c:#ffe1e8">1</div><div><b>Haqiqatmi?</b><span>6 ta AI javobini baholang — qaysi biri uydirma?</span></div></div>
+      <div class="karta"><div class="r" style="--c:#fff1c9">2</div><div><b>Soʻrov tuzing</b><span>5 qismli formula bilan dars rejasi uchun</span></div></div>
+      <div class="karta"><div class="r" style="--c:#cdf5e8">3</div><div><b>3 – 2 – 1</b><span>Oʻrgandim · Qoʻllayman · Savolim bor</span></div></div>
+    </div>
+    <div class="taymer">
+      <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#fff" stroke="#15162b" stroke-width="3"/><circle id="tHalqa" cx="60" cy="60" r="46" fill="none" stroke="#12c39a" stroke-width="10" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="0"/></svg>
+      <div class="vt" id="tVaqt">7:00</div>
+      <div class="tb"><button class="btn" id="tStart">▶ Boshlash</button><button class="btn oq" id="tQayta">↺</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="slayd yakun" data-tr="zoom" data-bob="Xulosa" data-aksent="#ffc53d"
+ data-notes="<b>Xulosa (2 daq).</b> Qalam — ilm ramzi. Asbob oʻzgaradi: qamish qalam, kitob bosish, kompyuter, AI. Lekin <b>yozayotgan aql — siz</b>. Uchta xulosani oʻqing va savollarga oʻting.">
+  <svg class="qalam" viewBox="0 0 150 150"><circle cx="75" cy="75" r="70" fill="#ffc53d" stroke="#15162b" stroke-width="4"/><path d="M44 110l8-26 44-44 18 18-44 44z" fill="#fff" stroke="#15162b" stroke-width="4" stroke-linejoin="round"/><path d="M88 48l18 18M44 110l18-8" stroke="#15162b" stroke-width="4" stroke-linecap="round"/></svg>
+  <div class="uch">
+    <div class="karta f" style="--c:#c9d4ff"><b>Avval aql</b><p>Qoralama, fikr va savol — sizdan. AI keyin: tanqidchi, sherik, repetitor.</p></div>
+    <div class="karta f" style="--c:#cdf5e8"><b>Keyin tekshiruv</b><p>Har bir manba, iqtibos va harakat — asliga qarab. Avval aniqla, keyin ishon.</p></div>
+    <div class="karta f" style="--c:#ffe1e8"><b>Doim masʼuliyat</b><p>Ochiqlik, maxfiylik, halollik. Yakuniy qaror — ustozda.</p></div>
+  </div>
+  <h2 class="f">Asbob oʻzgaradi. <i>Qalam — sizda.</i></h2>
+</section>
+
+<section class="slayd" data-tr="tur" data-bob="Manbalar" data-aksent="#3355ff"
+ data-notes="Manbalar va asboblar havolalari. Talabalarga ulashish mumkin.">
+  <div class="yuqori">Manbalar</div>
+  <h2>Tayangan <i>tadqiqotlar</i></h2>
+  <ol class="manbalar">
+    <li><b>OECD (2026).</b> Digital Education Outlook 2026. <a href="https://www.oecd.org/en/publications/oecd-digital-education-outlook-2026_062a7394-en.html">oecd.org</a></li>
+    <li><b>Bastani H. va b. (2025).</b> Generative AI without guardrails can harm learning. PNAS 122. <a href="https://ideas.repec.org/a/nas/journl/v122y2025pe2422633122.html">ideas.repec.org</a></li>
+    <li><b>Kestin G. va b. (2025).</b> AI tutoring outperforms in-class active learning. Scientific Reports. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12179260/">pmc.ncbi.nlm.nih.gov</a></li>
+    <li><b>De Simone M. va b. (2025).</b> From Chalkboards to Chatbots. Jahon banki. <a href="https://openknowledge.worldbank.org/entities/publication/15e1ff08-15ae-4f7a-b2a8-d146e6c113ee/full">openknowledge.worldbank.org</a></li>
+    <li><b>Kosmyna N. va b. (2025).</b> Your Brain on ChatGPT (preprint). <a href="https://www.media.mit.edu/publications/your-brain-on-chatgpt/">media.mit.edu</a></li>
+    <li><b>Lee H.-P. va b. (2025).</b> The Impact of Generative AI on Critical Thinking. CHI 2025. <a href="https://www.microsoft.com/en-us/research/?p=1135061">microsoft.com</a></li>
+    <li><b>HEPI (2025).</b> Student Generative AI Survey 2025. <a href="https://www.hepi.ac.uk/reports/student-generative-ai-survey-2025/">hepi.ac.uk</a></li>
+    <li><b>EBU va BBC (2025).</b> News Integrity in AI Assistants. <a href="https://www.ebu.ch/news/2025/10/ai-s-systemic-distortion-of-news-is-consistent-across-languages-and-territories-international-study-by-public-service-broadcaste">ebu.ch</a></li>
+    <li><b>UNESCO (2024).</b> AI competency framework for teachers / for students. <a href="https://unesdoc.unesco.org">unesdoc.unesco.org</a></li>
+    <li><b>Caulfield M., Wineburg S. (2025).</b> Learning to Verify. <a href="https://www.aft.org/ae/spring2025/caulfield_wineburg">aft.org</a></li>
+    <li><b>Arab LLM manzarasi.</b> CACM; Fanar (arXiv:2501.13944); ALLaM (arXiv:2407.15390). <a href="https://cacm.acm.org/arab-world-regional-special-section/the-landscape-of-arabic-large-language-models">cacm.acm.org</a></li>
+    <li><b>PQ-358 (14.10.2024).</b> 2030-yilgacha AI strategiyasi. <a href="https://lex.uz/docs/7159258">lex.uz</a></li>
+    <li><b>Asboblar:</b> notebooklm.google.com · claude.ai · chatgpt.com · gemini.google.com · perplexity.ai · consensus.app · elicit.com · scispace.com · gamma.app · canva.com · napkin.ai · magicschool.ai · briskteaching.com · elevenlabs.io · heygen.com · capcut.com · suno.com · turboscribe.ai · apps.ankiweb.net · wayground.com</li>
+  </ol>
+</section>
+
+</div>
+
+<div id="pastki"><i></i></div>
+<div id="bob"></div>
+<div id="hud"><button id="oldin" title="Oldingi">←</button><span id="sanoq"></span><button id="keyin" title="Keyingi">→</button><button id="izohB" title="Maʼruza izohi (N)">✎</button><button id="ekranB" title="Toʻliq ekran (F)">⛶</button></div>
+<div id="izohlar"></div>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const sahna=$('#sahna'),slaydlar=$$('.slayd');
+let joriy=0,band=false;
+function mosla(){const k=Math.min(innerWidth/1600,innerHeight/900);sahna.style.transform=`translate(-50%,-50%) scale(${k})`}
+addEventListener('resize',mosla);mosla();
+
+const HALQA=[['NotebookLM','#ffc53d'],['Claude','#ff8a2b'],['ChatGPT','#12c39a'],['Gemini','#8fb0ff'],['Perplexity','#cdf5e8'],['Gamma','#b9a6ff'],['Canva','#c9d4ff'],['Napkin','#fff1c9'],['ElevenLabs','#ffd6e0'],['Suno','#ffc53d'],['Consensus','#cdf5e8'],['CapCut','#ff9db5']];
+$('#halqa').innerHTML=HALQA.map((h,i)=>`<span style="background:${h[1]};transform:rotateY(${i*360/HALQA.length}deg) translateZ(640px)">${h[0]}</span>`).join('');
+
+const IK={
+ savol:'<svg viewBox="0 0 48 48" fill="none" stroke="#15162b" stroke-width="3" stroke-linecap="round"><circle cx="24" cy="24" r="19"/><path d="M18 19a6 6 0 1 1 8 5.6c-1.4.6-2 1.6-2 3V30"/><circle cx="24" cy="36" r="1.6" fill="#15162b"/></svg>',
+ bahs:'<svg viewBox="0 0 48 48" fill="none" stroke="#15162b" stroke-width="3" stroke-linejoin="round"><path d="M6 10h24v16H16l-6 6v-6H6z"/><path d="M34 18h8v16h-4v6l-6-6H22v-4"/></svg>',
+ qalam:'<svg viewBox="0 0 48 48" fill="none" stroke="#15162b" stroke-width="3" stroke-linejoin="round"><path d="M8 40l4-12L32 8l8 8-20 20z"/><path d="M28 12l8 8"/></svg>',
+ kitob:'<svg viewBox="0 0 48 48" fill="none" stroke="#15162b" stroke-width="3" stroke-linejoin="round"><path d="M6 10c6-2 12-2 18 2 6-4 12-4 18-2v28c-6-2-12-2-18 2-6-4-12-4-18-2z"/><path d="M24 12v28"/></svg>',
+ yoq:'<svg viewBox="0 0 48 48" fill="none" stroke="#15162b" stroke-width="3.5" stroke-linecap="round"><circle cx="24" cy="24" r="19"/><path d="M11 11l26 26"/></svg>'};
+const ROL=[['savol','#c9d4ff','Sokratik repetitor','Javobni emas, yoʻnaltiruvchi savolni beradi','“Javobni aytma. Iʼrobni oʻzim topishim uchun bittadan savol ber.”'],
+ ['bahs','#fff1c9','Bahs sherigi','Fikringizga qarshi dalil keltiradi','“Men soʻzma-soʻz tarjimani yaxshi deyman. Bunga eng kuchli 3 ta eʼtiroz ayt.”'],
+ ['qalam','#cdf5e8','Muharrir','Qayta yozmaydi, xatoni koʻrsatadi','“Inshomni qayta yozma. Faqat xatolarni belgilab, qoidasini tushuntir.”'],
+ ['kitob','#ffe9a8','Ustoz yordamchisi','Material va mashq qoralamasi','“Boshlangʻich daraja uchun 3 xil qiyinlikda mashq tuz — men tekshiraman.”'],
+ ['yoq','#ffd6e0','«Vazifamni bajar»','Oʻrganishni oʻgʻirlaydigan rol','“Inshoni men uchun yozib ber.” → baho bor, bilim yoʻq.']];
+$('#rollar').innerHTML=ROL.map((r,i)=>`<button data-r="${i}" class="${i?'':'on'}"><span class="bl" style="--c:${r[1]}">${IK[r[0]]}</span><div><b>${r[2]}</b><span>${r[3]}</span></div></button>`).join('');
+$('#kub').innerHTML=ROL.map((r,i)=>`<div class="yuz y${i}" style="--c:${r[1]}">${IK[r[0]]}<b>${r[2]}</b><q>${r[4]}</q></div>`).join('')+'<div class="yuz y5"></div>';
+const KUB=['rotateY(0)','rotateY(-90deg)','rotateY(-180deg)','rotateY(90deg)','rotateX(-90deg)'];
+$('#kub').style.transform='rotateX(-8deg) rotateY(-16deg)';
+$$('#rollar button').forEach(b=>b.onclick=e=>{e.stopPropagation();$$('#rollar button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#kub').style.transform='rotateX(-8deg) '+KUB[b.dataset.r]+' rotateY(-16deg)'});
+
+const KAT=[['all','Hammasi'],['org','Oʻrganish'],['dars','Dars tayyorlash'],['kont','Kontent yaratish'],['ilm','Ilmiy ish'],['til','Til amaliyoti']];
+const ASBOB=[
+ ['NotebookLM','Google','org','#ffc53d','Kitob, PDF, maqola yoki YouTube havolani yuklaysiz — faqat shular asosida, iqtibos bilan javob beradi. Konspekt, audio podkast, video tushuntirish, aqliy xarita, kartochka va test yasaydi.','Diplom uchun 10 ta maqolani yuklang: «Bu mualliflar qaysi masalada kelishmaydi? Jadval qil.»'],
+ ['Claude','Anthropic','kont','#ff8a2b','Gapirib turib ishlaydigan narsa yasaydi: interaktiv test, oʻyin, mashq sahifasi, taqdimot, qoʻllanma kitob (PDF). Uzun matnni yaxshi tahlil qiladi. Learning rejimida yoʻl koʻrsatadi.','«Feʼl bablari boʻyicha 20 savollik interaktiv test sahifasi yasab ber, oxirida natijani koʻrsatsin.»'],
+ ['ChatGPT','OpenAI','til','#12c39a','Ovozli suhbat — arabcha gaplashib mashq qilasiz. Study mode — bosqichma-bosqich oʻrgatadi. Rasm yaratadi, oʻz yordamchingizni (GPT) sozlaysiz.','Ovozli rejim: «Sen bozordagi sotuvchisan, men xaridorman. Faqat adabiy arab tilida gapir.»'],
+ ['Gemini','Google','org','#8fb0ff','Google Docs, Gmail va Classroom bilan birga ishlaydi. Guided Learning — bosqichma-bosqich tushuntiradi. Gemini Live — kamerani kitobga tutib savol berasiz.','Kitob sahifasini kameraga koʻrsatib: «Shu jumlaning grammatik tahlilini qil.»'],
+ ['Perplexity','Perplexity','ilm','#cdf5e8','Internetdan qidiradi va har bir gapiga manba havolasini qoʻyadi. Tez maʼlumot topish uchun.','«Oʻzbekistonda arab tilini oʻqitish boʻyicha soʻnggi maqolalar — havolalari bilan.»'],
+ ['Consensus','Consensus','ilm','#cdf5e8','Savolingizga ilmiy maqolalardan javob topadi: «tadqiqotlar nima deydi?» Diplom va maqola uchun.','«Lugʻat oʻrganishda takrorlash kartochkalari samaralimi?»'],
+ ['Elicit','Elicit','ilm','#c9d4ff','Maqolalarni topadi, jadvalga solib, asosiy xulosalarini chiqaradi — adabiyotlar sharhi uchun.','«Ikkinchi tilni oʻrganishda AI-repetitor» boʻyicha maqolalar jadvali.'],
+ ['SciSpace','SciSpace','ilm','#c9d4ff','Murakkab ilmiy maqolani yuklaysiz — har bir boʻlimini sodda tilda tushuntiradi.','Inglizcha maqolani yuklab: «Metodologiya qismini oʻzbekcha sodda tushuntir.»'],
+ ['Gamma','Gamma','dars','#b9a6ff','Mavzuni yozasiz — bir necha daqiqada tayyor taqdimot, hujjat yoki sayt chiqaradi.','«Arab yozuvining tarixi — 10 slayd, 7-sinf uchun.»'],
+ ['Canva','Canva','kont','#c9d4ff','Plakat, slayd, kartochka, video. AI bilan rasm va matn yaratadi.','Lugʻat kartochkalari toʻplamini bir xil dizaynda chop etishga tayyorlash.'],
+ ['Napkin','Napkin AI','kont','#fff1c9','Matningizni chiroyli sxema va diagrammaga aylantiradi.','Dars matnini yopishtiring — mavzu sxemasi tayyor.'],
+ ['MagicSchool','MagicSchool','dars','#ffe9a8','Ustozlar uchun 80 dan ortiq tayyor vosita: dars rejasi, rubrika, test, har xil darajadagi topshiriq.','«Arabcha insho uchun 4 mezonli rubrika» — bir bosishda.'],
+ ['Brisk','Brisk','dars','#ffe9a8','Brauzerda Google Docs ichida ishlaydi: insho uchun fikr yozadi, matn darajasini oʻzgartiradi.','Talaba inshosi ochiq turganda: «Rubrika boʻyicha fikr yoz».'],
+ ['ElevenLabs','ElevenLabs','kont','#ffd6e0','Matnni tabiiy ovozga aylantiradi: audio darslik, ovozlashtirish, dublyaj. Faqat oʻz ovozingizni klonlang!','Qoʻllanma kitobning har bir boʻlimiga audio versiya.'],
+ ['HeyGen','HeyGen','kont','#ffd6e0','Avatar bilan video dars, videoni boshqa tilga dublyaj qiladi.','Oʻz darsingizni ruxsat bilan boshqa tilga dublyaj qilish.'],
+ ['CapCut','ByteDance','kont','#ff9db5','Video montaj, avtomatik subtitr, ovozni tozalash.','Dars videosiga bir bosishda subtitr.'],
+ ['Suno','Suno','kont','#ffc53d','Soʻzlaringizdan qoʻshiq yaratadi.','Bolalar uchun «alifbo qoʻshigʻi» yoki 10 ta yangi soʻz qoʻshigʻi.'],
+ ['TurboScribe','Whisper asosida','til','#fff1c9','Maʼruza yoki suhbat audiosini matnga aylantiradi — konspekt uchun asos.','1 soatlik maʼruza → matn → NotebookLM’da konspekt.'],
+ ['Anki','ochiq dastur','til','#cdf5e8','Takrorlash kartochkalari — soʻzni unutishdan oldin eslatadi. AI bilan kartochka tez tayyorlanadi.','AI’dan 50 soʻzni «soʻz | misol | tarjima» jadvalida olib, Anki’ga yuklash.'],
+ ['Wayground','sobiq Quizizz','dars','#b9a6ff','AI bilan oʻyinli test, sinfda jonli musobaqa.','Matnni yuklab: 10 savollik oʻyin — telefonlarda jonli bellashuv.']];
+$('#filtr').innerHTML=KAT.map((k,i)=>`<button data-k="${k[0]}" class="${i?'':'on'}">${k[1]}</button>`).join('');
+$('#plitka').innerHTML=ASBOB.map((a,i)=>`<button class="pl" data-i="${i}" data-k="${a[2]}"><span class="m" style="--c:${a[3]}">${a[0].slice(0,2)}</span><span><b>${a[0]}</b><span>${a[1]}</span></span></button>`).join('');
+function tafsil(i){const a=ASBOB[i];$$('#plitka .pl').forEach(p=>p.classList.toggle('on',+p.dataset.i===i));const t=$('#tafsil');t.style.setProperty('--c',a[3]+'66');
+ t.innerHTML=`<div class="bosh"><div class="m" style="background:${a[3]}">${a[0].slice(0,2)}</div><div><h3>${a[0]}</h3><div class="kim">${a[1]} · ${KAT.find(k=>k[0]===a[2])[1]}</div></div></div><div class="nima">${a[4]}</div><div class="misol">${a[5]}</div>`}
+$$('#plitka .pl').forEach(p=>p.onclick=e=>{e.stopPropagation();tafsil(+p.dataset.i)});
+$$('#filtr button').forEach(b=>b.onclick=e=>{e.stopPropagation();$$('#filtr button').forEach(x=>x.classList.remove('on'));b.classList.add('on');const k=b.dataset.k;$$('#plitka .pl').forEach(p=>p.classList.toggle('xir',k!=='all'&&p.dataset.k!==k));tafsil(ASBOB.findIndex(a=>k==='all'||a[2]===k))});
+tafsil(0);
+
+const NB=[['📝','Konspekt','Asosiy gʻoyalar qisqa matnda','#c9d4ff'],['💬','Savol-javob','Har javobda manbaga iqtibos','#cdf5e8'],['🎧','Audio podkast','Ikki kishi suhbati — yoʻlda tinglang','#ffe9a8'],['🎬','Video tushuntirish','Slaydli qisqa video','#ffd6e0'],['🧠','Aqliy xarita','Mavzular bogʻlanishi sxemada','#b9a6ff'],['🃏','Kartochkalar','Takrorlash uchun','#fff1c9'],['✅','Test','Oʻzingizni sinash uchun','#cdf5e8']];
+{const nb=$('#nb'),W=1400,H=620,cx=W/2,cy=H/2;let chz='';
+ NB.forEach((n,i)=>{const a=-Math.PI/2+i*2*Math.PI/NB.length,x=cx+Math.cos(a)*530,y=cy+Math.sin(a)*240;
+  chz+=`<path d="M${cx} ${cy} L${x} ${y}" stroke="#15162b" stroke-width="3" stroke-dasharray="8 8"/>`;
+  const d=document.createElement('div');d.className='karta ch-k f';d.style.left=(x-145)+'px';d.style.top=(y-50)+'px';
+  d.innerHTML=`<b><em style="--c:${n[3]}">${n[0]}</em>${n[1]}</b><p>${n[2]}</p>`;nb.appendChild(d)});
+ $('#nbChiz').setAttribute('viewBox',`0 0 ${W} ${H}`);$('#nbChiz').innerHTML=chz}
+
+const SOZ=[['الشَّمْسُ',1,'ش — quyosh harfi: «ash-shams»'],['الْقَمَرُ',0,'ق — oy harfi: «al-qamar»'],['النُّورُ',1,'ن — quyosh harfi: «an-nur»'],['الْكِتَابُ',0,'ك — oy harfi: «al-kitab»'],['الدَّرْسُ',1,'د — quyosh harfi: «ad-dars»'],['الْبَيْتُ',0,'ب — oy harfi: «al-bayt»']];
+let oi=0,ball=0,kut=false;function oySoz(){$('#oySoz').textContent=SOZ[oi][0]}
+function oyJ(t){if(kut)return;kut=true;const s=SOZ[oi],ok=s[1]===t;if(ok)ball++;$('#oyHisob').textContent='Ball: '+ball+' / '+(oi+1);$('#oyJavob').innerHTML=(ok?'✅ Toʻgʻri! ':'❌ Yoʻq. ')+s[2];$('#oyin').style.background=ok?'#d9f7ee':'#ffe1e8';oi=(oi+1)%SOZ.length;if(!oi)ball=0;setTimeout(()=>{oySoz();$('#oyin').style.background='';kut=false},1500)}
+$('#oyQ').onclick=e=>{e.stopPropagation();oyJ(1)};$('#oyO').onclick=e=>{e.stopPropagation();oyJ(0)};oySoz();
+
+const QUV=[['Manba','Kitob, maqola yoki oʻz darsingizning audio/video yozuvi','#c9d4ff','telefon diktofoni'],['Ovoz → matn','Maʼruza ovozini matnga aylantirish','#fff1c9','TurboScribe · Whisper'],['Tahlil','Konspekt, asosiy gʻoyalar, savollar','#cdf5e8','NotebookLM'],['Qoʻllanma kitob','Matn, tarjima, sxema, mashqlar — PDF','#ffe9a8','Claude'],['Slayd va sxema','Vizual materiallar','#b9a6ff','Gamma · Canva · Napkin'],['Ovoz va video','Ovozlashtirish, montaj, subtitr','#ffd6e0','oʻz ovozingiz · ElevenLabs · CapCut']];
+$('#quvur').innerHTML=QUV.map((q,i)=>`<div class="karta qd f" style="--c:${q[2]}"><div class="n">${i+1}</div><b>${q[0]}</b><p>${q[1]}</p><div class="v">${q[3]}</div></div>`).join('');
+
+const GOYA=[['📷','Kamerani kitobga tuting','Tushunmagan sahifani telefon kamerasiga koʻrsatasiz — AI ovoz bilan tushuntiradi.','Gemini Live · ChatGPT ovozli rejim','Javobni darslik bilan solishtiring'],
+ ['🎧','10 ta maqoladan podkast','Maqolalarni yuklaysiz — ikki «boshlovchi» ularni muhokama qilgan audio tayyor. Yoʻlda tinglaysiz.','NotebookLM','Asl matnni ham oʻqing'],
+ ['🎙️','Maʼruzadan konspekt','Darsni yozib olasiz → matnga aylantirasiz → AI konspekt va test tuzadi.','TurboScribe + Claude','Ustoz ruxsati bilan yozib oling'],
+ ['🎵','Soʻzlardan qoʻshiq','Bolalar uchun 10 ta yangi soʻz qoʻshiqqa aylanadi — tez yodlanadi.','Suno','Talaffuzni tekshiring'],
+ ['🗺️','Matndan sxema','Uzun mavzu matni bir bosishda chiroyli sxemaga aylanadi.','Napkin AI','Mazmunini tekshiring'],
+ ['🔬','«Fan nima deydi?»','Diplom savolingizga ilmiy maqolalardan javob va havolalar.','Consensus · Elicit','Maqolani oʻzingiz oching'],
+ ['🎮','5 daqiqada dars oʻyini','Oddiy soʻz bilan soʻrab, sinf uchun interaktiv oʻyin yoki test sahifasi yasaysiz.','Claude','Savollarni oʻzingiz tekshiring'],
+ ['🌍','Darsingiz boshqa tilda','Oʻz video darsingizni boshqa tilga oʻz ovozingizga oʻxshash ovoz bilan dublyaj qilish.','HeyGen · ElevenLabs','Faqat oʻz ovozingiz, ruxsat bilan']];
+const RANG=['#c9d4ff','#fff1c9','#cdf5e8','#ffd6e0','#b9a6ff','#ffe9a8','#cdf5e8','#ff9db5'];
+$('#goya').innerHTML=GOYA.map((g,i)=>`<div class="flip f"><div class="ich"><div class="old" style="--c:${RANG[i]}"><div class="ik">${g[0]}</div><b>${g[1]}</b><span>Bosib koʻring →</span></div><div class="orqa"><small>Qanday qilinadi</small><p>${g[2]}</p><div class="vosita">${g[3]}</div><div class="eh">⚠ ${g[4]}</div></div></div></div>`).join('');
+$$('#goya .flip').forEach(f=>f.onclick=e=>{e.stopPropagation();f.classList.toggle('ochiq')});
+
+const SSEN=[['📋','Dars rejasi','“«Koʻrsatish olmoshlari» mavzusida boshlangʻich guruh uchun 45 daqiqalik, oʻyinli dars rejasi tuz.”','#c9d4ff'],
+ ['📄','Matnni moslashtirish','“Bu arabcha matnni ikki darajaga soddalashtir, maʼnoni saqla, yangi soʻzlarni ajrat.”','#fff1c9'],
+ ['🃏','Lugʻat kartochkalari','“15 soʻzdan jadval tuz: soʻz | harakatli misol | tarjima. Anki uchun.”','#cdf5e8'],
+ ['🔤','Iʼrob mashqlari','“Mafʼul bih mavzusida 10 ta gap tuz, javoblarini alohida ber.” → kalitni oʻzingiz tekshirasiz','#ffd6e0'],
+ ['🗣️','Suhbat mashqi','“Sen aeroport xodimisan, men yoʻlovchiman. Adabiy tilda gapir, xatolarimni oxirida ayt.”','#b9a6ff'],
+ ['✍️','Insho uchun fikr','“Mana rubrika va insho. Har mezon boʻyicha 1 kuchli tomon va 1 maslahat yoz.”','#ffe9a8'],
+ ['🔁','Tarjima qiyosi','“Mana asl matn va mening tarjimam. Farqlarni jadvalda koʻrsat va asosla.”','#cdf5e8'],
+ ['✅','Test tuzish','“8 ta test tuz: har notoʻgʻri variant oʻquvchilarning tipik xatosiga asoslansin.”','#ff9db5']];
+$('#ssen').innerHTML=SSEN.map(s=>`<div class="karta ss f"><div class="ik" style="--c:${s[3]}">${s[0]}</div><div><b>${s[1]}</b><q>${s[2]}</q></div></div>`).join('');
+
+const QOIDA=[['👁️','#c9d4ff','Ochiqlik','AI ishlatgan boʻlsangiz, aytasiz. Oʻquvchidan ham shuni kutasiz.'],['🔒','#fff1c9','Maxfiylik','Oʻquvchi ismi, bahosi, shaxsiy rasm va hujjatlarni yuklamaysiz.'],['✍️','#cdf5e8','Halollik','AI matni — sizning fikringiz emas. Uni tekshirib, manba sifatida koʻrsatasiz.'],['⚖️','#ffd6e0','Xolislik','AI ham bir tomonlama boʻlishi mumkin, ayniqsa madaniy masalalarda.'],['🧑‍🏫','#b9a6ff','Inson nazorati','Baho, tarbiya va yakuniy qaror — ustozda.']];
+$('#qoida5').innerHTML=QOIDA.map(q=>`<div class="karta f"><div class="ik" style="--c:${q[1]}">${q[0]}</div><div><b>${q[2]}</b><p>${q[3]}</p></div></div>`).join('');
+$$('#narvon .pog').forEach(p=>p.onclick=e=>{e.stopPropagation();$$('#narvon .pog').forEach(x=>x.classList.remove('on'));p.classList.add('on')});
+
+function tarmoq(svg,zich,rang){let s='',n=[];const R=Math.random;
+ for(let i=0;i<34;i++){const a=R()*Math.PI*2,r=Math.sqrt(R());n.push([150+Math.cos(a)*r*120,130+Math.sin(a)*r*95])}
+ n.forEach((p,i)=>n.forEach((q,j)=>{if(j>i&&R()<zich&&Math.hypot(p[0]-q[0],p[1]-q[1])<130)s+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#15162b" stroke-opacity="${.3+R()*.5}" stroke-width="${.8+R()*1.4}"><animate attributeName="stroke-opacity" values=".15;.9;.15" dur="${2+R()*3}s" repeatCount="indefinite"/></line>`}));
+ s+=`<ellipse cx="150" cy="130" rx="138" ry="108" fill="none" stroke="#15162b" stroke-width="2" stroke-dasharray="4 7"/>`;
+ n.forEach(p=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="4.6" fill="${rang}" stroke="#15162b" stroke-width="1.5"/>`);svg.innerHTML=s}
+tarmoq($('#miyaA'),.32,'#ffc53d');tarmoq($('#miyaB'),.045,'#ff4f7b');
+
+const MISOL=[
+ {ar:0,matn:'Assalomu alaykum, ahvollar',var:[['qalay?',91],['yaxshimi?',6],['joyidami?',2]],ogoh:'Bu ibora millionlab marta uchragan — taxmin oson, javob <b>toʻgʻri</b>.'},
+ {ar:0,matn:'Alisher Navoiy «Xamsa»ni',var:[['1483-yilda',34],['1485-yilda',29],['1499-yilda',11]],ogoh:'Model sanani <b>ishonch bilan</b> aytadi, lekin variantlar bir-biriga yaqin — xato oson kiradi. Sana va raqamni doim manbadan tekshiring.'},
+ {ar:1,matn:'هٰذَا الْبَيْتُ قَالَهُ',var:[['الْمُتَنَبِّي',38],['أَحْمَدُ شَوْقِي',24],['نِزَارُ قَبَّانِي',15]],ogoh:'Model eng <b>mashhur</b> shoir ismini tanlaydi — haqiqiy muallifni emas. Notoʻgʻri muallif shunday tugʻiladi.'}];
+const OGOH0='AI <b>eng ehtimolli</b> davomni tanlaydi — <b>eng toʻgʻri</b>sini emas. Shuning uchun u manba, ism va sanani ishonch bilan «toʻqiydi». Buni <b>gallyutsinatsiya</b> deyishadi.';
+let mi=0,qadam=0;
+function tokChiz(){const m=MISOL[mi],g=$('#gap');g.classList.toggle('ar',!!m.ar);g.innerHTML=`<span>${m.matn}</span>${qadam?`<span class="yangi">${m.var[0][0]}</span>`:''}<span class="kursor"></span>`;
+ $('#ehtimol').innerHTML=m.var.map((v,i)=>`<div class="e-qator ${qadam&&i===0?'tanlov':''}"><div class="so ${m.ar?'ar':''}">${v[0]}</div><div class="bar"><i data-w="${qadam?v[1]:0}"></i></div><b>${qadam?v[1]+'%':'?'}</b></div>`).join('');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>$$('#ehtimol .bar i').forEach(b=>b.style.width=b.dataset.w+'%')));
+ $('#tokOgoh').innerHTML=qadam?m.ogoh:OGOH0}
+$('#tokBtn').onclick=e=>{e.stopPropagation();qadam=1;tokChiz()};
+$('#tokMisol').onclick=e=>{e.stopPropagation();mi=(mi+1)%MISOL.length;qadam=0;tokChiz()};
+tokChiz();
+
+const XOR=['Muhammad ibn Muso al-Xorazmiy — IX asrda Bagʻdodda ishlagan yurtdoshimiz, algebra va hisob asoschilaridan biri.','XII asrda uning hind raqamlari haqidagi asari lotinchaga «<i>Algoritmi de numero Indorum</i>» deb tarjima qilindi.','Olim nomi <b>algorithm</b> — «aniq qadamlar ketma-ketligi» degan atamaga aylandi.','Bugungi har qanday sunʼiy intellekt — algoritmlar majmui. Demak, bu hikoya <b>bizning yurtdoshimizdan</b> boshlanadi.'];
+let xq=0;function xorQ(n){xq=n;$$('#xorB>*').forEach((e,i)=>e.classList.toggle('ha',i===n));$$('#xorZ span').forEach((e,i)=>e.classList.toggle('on',i<=n));$('#xorI').innerHTML=XOR[n]}
+xorQ(0);
+
+const sol=$('#solish');let sur=false;
+function surish(e){const r=sol.getBoundingClientRect();sol.style.setProperty('--k',Math.max(4,Math.min(96,(e.clientX-r.left)/r.width*100))+'%')}
+sol.addEventListener('pointerdown',e=>{sur=true;surish(e)});addEventListener('pointermove',e=>sur&&surish(e));addEventListener('pointerup',()=>sur=false);
+
+$('#xatoBtn').onclick=e=>{e.stopPropagation();const x=$('#xs'),t=x.textContent==='الْكِتَابُ';x.textContent=t?'الْكِتَابَ':'الْكِتَابُ';x.style.color=t?'#0a9a79':'';x.style.textDecorationColor=t?'#0a9a79':'';e.target.textContent=t?'Mafʼul bih → fatha ✓':'Koʻrsat'};
+
+const pMatn=$('#pMatn'),KUCHLI=pMatn.innerHTML;
+function promptRejim(k){$('#pKuchli').classList.toggle('on',k);$('#pZaif').classList.toggle('on',!k);
+ if(!k){pMatn.innerHTML='<div class="zaif-p">«Feʼl haqida dars rejasi tuz.»</div><p class="xira" style="font-family:var(--san);font-size:20px;margin-top:26px;font-weight:700">Natija: umumiy, darajaga mos emas, misollar harakatsiz, tekshirib boʻlmaydi.</p>';$('#pBaho').style.width='18%';$('#pBahoM').textContent='1/5'}
+ else{pMatn.innerHTML=KUCHLI;$('#pBaho').style.width='100%';$('#pBahoM').textContent='5/5'}}
+$('#pZaif').onclick=e=>{e.stopPropagation();promptRejim(false)};$('#pKuchli').onclick=e=>{e.stopPropagation();promptRejim(true)};
+$$('#harflar .harf').forEach(h=>h.onclick=e=>{e.stopPropagation();if($('#pZaif').classList.contains('on'))promptRejim(true);const on=!h.classList.contains('yon');$$('#harflar .harf').forEach(x=>x.classList.remove('yon'));$$('#pMatn .s').forEach(s=>s.removeAttribute('data-h'));if(on){h.classList.add('yon');const s=$(`#pMatn .s[data-k="${h.dataset.h}"]`);s&&s.setAttribute('data-h','1')}});
+
+const TJ=420;let tQ=TJ,tId=null;
+function tChiz(){$('#tVaqt').textContent=Math.floor(tQ/60)+':'+String(tQ%60).padStart(2,'0');$('#tHalqa').style.strokeDashoffset=289*(1-tQ/TJ)}
+$('#tStart').onclick=e=>{e.stopPropagation();if(tId){clearInterval(tId);tId=null;e.target.textContent='▶ Davom';return}e.target.textContent='❚❚ Pauza';tId=setInterval(()=>{if(tQ>0){tQ--;tChiz()}else{clearInterval(tId);tId=null;$('#tVaqt').textContent='Vaqt!'}},1000)};
+$('#tQayta').onclick=e=>{e.stopPropagation();clearInterval(tId);tId=null;tQ=TJ;$('#tStart').textContent='▶ Boshlash';tChiz()};
+
+$$('.tilt').forEach(c=>{c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(900px) rotateY(${x*16}deg) rotateX(${-y*16}deg) translateZ(14px)`});c.addEventListener('mouseleave',()=>c.style.transform='')});
+
+function sanoq(sl){$$('[data-son]',sl).forEach(el=>{const t=+el.dataset.son,b=performance.now();(function q(n){const p=Math.min(1,(n-b)/1500),v=Math.round(t*(1-Math.pow(1-p,3)));el.innerHTML=v+'<small>%</small>';if(p<1)requestAnimationFrame(q)})(b)})}
+
+const frag=sl=>$$('.f',sl);
+function boshlash(sl,i){document.documentElement.style.setProperty('--aksent',sl.dataset.aksent||'#3355ff');
+ $('#bob').textContent=sl.dataset.bob||'';$('#sanoq').textContent=(i+1)+' / '+slaydlar.length;$('#pastki i').style.width=((i+1)/slaydlar.length*100)+'%';
+ $('#izohlar').innerHTML=sl.dataset.notes||'';
+ if($('[data-son]',sl))sanoq(sl);
+ if(sl.querySelector('#xorB'))xorQ(0);
+ if(sl.querySelector('#dastak')){const d=$('#dastak');d.style.transform='rotate(-9deg)';setTimeout(()=>d.style.transform='rotate(7deg)',1300);setTimeout(()=>d.style.transform='rotate(0)',2600)}
+ try{history.replaceState(null,'','#s'+(i+1))}catch(e){}}
+function bor(n,yon){if(band||n<0||n>=slaydlar.length||n===joriy)return;band=true;
+ const eski=slaydlar[joriy],yangi=slaydlar[n],tr=yon>0?(yangi.dataset.tr||'zoom'):'zoom';
+ eski.classList.remove('faol');eski.classList.add('chiq','chiq-'+tr);
+ frag(yangi).forEach(f=>f.classList.toggle('v',yon<0));
+ yangi.classList.add('faol','kir-'+tr);joriy=n;boshlash(yangi,n);
+ setTimeout(()=>{eski.classList.remove('chiq','chiq-'+tr);yangi.classList.remove('kir-'+tr);band=false},1100)}
+function keyingi(){if(slaydlar[joriy].querySelector('#xorB')&&xq<3){xorQ(xq+1);return}
+ const f=frag(slaydlar[joriy]).find(x=>!x.classList.contains('v'));if(f){f.classList.add('v');return}bor(joriy+1,1)}
+function oldingi(){bor(joriy-1,-1)}
+addEventListener('keydown',e=>{
+ if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();keyingi()}
+ else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();oldingi()}
+ else if(e.key==='Home')bor(0,-1);else if(e.key==='End')bor(slaydlar.length-1,1);
+ else if(e.key==='f'||e.key==='F')ekran();else if(e.key==='n'||e.key==='N')$('#izohlar').classList.toggle('ochiq')});
+function ekran(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}}
+$('#keyin').onclick=keyingi;$('#oldin').onclick=oldingi;$('#ekranB').onclick=ekran;$('#izohB').onclick=()=>$('#izohlar').classList.toggle('ochiq');
+let tx=null;addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>60&&!e.target.closest('#solish'))(d<0?keyingi:oldingi)();tx=null});
+sahna.addEventListener('click',e=>{if(e.target.closest('button,a,.flip,.tilt,#solish,.pog,.harf,.pl,.oyin'))return;keyingi()});
+
+const h=parseInt((location.hash.match(/s(\d+)/)||[])[1]||1)-1;joriy=Math.max(0,Math.min(slaydlar.length-1,h));
+slaydlar[joriy].classList.add('faol');if(joriy)frag(slaydlar[joriy]).forEach(f=>f.classList.add('v'));boshlash(slaydlar[joriy],joriy);
+}
+</script>
+</body>
+</html>
